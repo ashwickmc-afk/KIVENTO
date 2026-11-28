@@ -16,7 +16,81 @@
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:205px minmax(0,1fr)}.entry-form{grid-template-columns:1fr 1fr 1fr}.entry-form .btn{grid-column:1/-1}.two-col{grid-template-columns:1fr}}
 @media(max-width:760px){.app{padding:13px 12px 35px}.topbar{align-items:flex-start}.brand p{max-width:220px}.top-actions{gap:6px}.top-actions .btn:not(.icon){font-size:12px;padding:8px 10px}.layout{display:flex;flex-direction:column;gap:12px}.sidebar{position:static;width:100%;padding:8px;overflow:auto}.business-box{display:none}.nav{display:flex;gap:4px;min-width:max-content}.nav button{width:auto;white-space:nowrap;padding:9px 11px;font-size:12px}.nav .navicon{width:auto}.local-note{display:none}.main{width:100%}.page-head{display:block;margin:8px 0 15px}.page-head h2{font-size:23px}.head-actions{margin-top:12px}.stats{gap:9px}.stat{padding:13px;min-height:100px}.stat-value{font-size:22px}.stat-label{font-size:11px}.stat-icon{width:27px;height:27px}.panel{padding:14px}.quick-actions{grid-template-columns:1fr 1fr}.quick-action{padding:10px;font-size:12px}.qa-icon{width:32px;height:32px}.tool-grid{grid-template-columns:1fr}.money-summary{gap:7px}.money-tile{padding:11px}.money-tile strong{font-size:16px}.profit-result{grid-template-columns:1fr 1fr}.profit-result .result-box:first-child{grid-column:1/-1}.customer-grid{grid-template-columns:1fr}.entry-form{grid-template-columns:1fr 1fr}.entry-form .field:first-child{grid-column:1/-1}.entry-form .btn{grid-column:1/-1}.toolbar{align-items:stretch}.search{min-width:100%;flex-basis:100%}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.modal{max-height:95vh}.page-footer{text-align:left}}
 @media(max-width:390px){.topbar{flex-direction:column}.top-actions{width:100%;justify-content:flex-end}.stats{grid-template-columns:1fr 1fr}.stat-value{font-size:20px}.quick-actions{grid-template-columns:1fr}.calc-grid{grid-template-columns:1fr}.profit-result{grid-template-columns:1fr 1fr}}
-.storage-warning{margin:12px auto;max-width:1180px;padding:12px 16px;border:1px solid var(--amber);background:var(--amber-bg);color:var(--text);border-radius:12px;font-size:13px}.storage-warning[hidden]{display:none}</style>
+.storage-warning{margin:12px auto;max-width:1180px;padding:12px 16px;border:1px solid var(--amber);background:var(--amber-bg);color:var(--text);border-radius:12px;font-size:13px}.storage-warning[hidden]{display:none}
+/* ===== OrderDesk Ledger redesign (reviewed UI layer) ===== */
+:root{
+ --bg:#f6f3ec;--surface:#fffdf8;--surface2:#f2ede2;--surface-3:#e9e2d3;
+ --text:#1b1a15;--muted:#6b6659;--line:#e4ddce;--line-2:#d3c9b5;
+ --brand:#1c5c46;--brand2:#e6efe8;--green:#1a6b4f;--green-bg:#e3f1e9;
+ --amber:#8a5a06;--amber-bg:#f9ecd2;--red:#a43a33;--red-bg:#f9e7e4;
+ --blue:#2c5686;--blue-bg:#e6edf6;--shadow:0 1px 2px rgba(38,32,18,.05);--radius:14px;
+}
+[data-theme="dark"]{
+ --bg:#141511;--surface:#1c1e19;--surface2:#242720;--surface-3:#2d3128;
+ --text:#efeee6;--muted:#a6a294;--line:#2f332a;--line-2:#3d4237;
+ --brand:#7fceac;--brand2:#1e3a2f;--green:#7fceac;--green-bg:#1b352b;
+ --amber:#e8bd76;--amber-bg:#3a2e1a;--red:#f09a92;--red-bg:#3d2624;
+ --blue:#9dbfe8;--blue-bg:#22354a;--shadow:0 1px 2px rgba(0,0,0,.3);
+}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;background:var(--bg)}
+.brand h1,.page-head h2{font-family:ui-serif,Georgia,"Iowan Old Style","Palatino Linotype",serif;letter-spacing:-.025em}
+.app{max-width:1320px;padding:20px 24px 56px}
+.topbar{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px}
+.logo{border-radius:13px;background:linear-gradient(160deg,#226b52,#134533);color:#f4fbf7;box-shadow:0 6px 16px -8px rgba(19,69,51,.7)}
+.btn{min-height:38px;padding:8px 13px;border-radius:9px;background:var(--surface);border-color:var(--line);color:var(--text);font-size:13.5px;font-weight:600;transition:background .15s,border-color .15s,transform .08s}
+.btn:hover{background:var(--surface2);border-color:var(--line-2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 1px 2px rgba(19,69,51,.25)}
+.btn.primary:hover{filter:brightness(.94)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.soft{background:var(--brand2);border-color:transparent;color:var(--brand)}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.btn.icon{width:38px;min-height:38px;padding:0}
+.layout{grid-template-columns:250px minmax(0,1fr);gap:26px}
+.sidebar{position:sticky;top:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:var(--shadow)}
+.business-box{padding:10px 10px 13px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.business-box .eyebrow{font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.business-box strong{font-size:15px;font-weight:650}
+.nav{display:grid;gap:2px}
+.nav button{padding:8px 10px;border-radius:8px;color:var(--muted);font-size:13.5px;font-weight:550;transition:background .12s,color .12s}
+.nav button:hover{background:var(--surface2);color:var(--text)}
+.nav button.active{background:var(--brand2);color:var(--brand);font-weight:650;box-shadow:inset 2px 0 0 var(--brand)}
+.nav .navicon{font-size:0;width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center}
+.local-note{margin-top:10px;padding:10px;border-radius:9px;background:var(--surface2);color:var(--muted);font-size:11.5px}
+.page-head{margin:2px 0 20px}
+.page-head h2{font-size:27px;font-weight:700;line-height:1.15}
+.page-head p{color:var(--muted);font-size:13.5px}
+.stats{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.stat{padding:15px 16px 14px;min-height:106px}
+.stat + .stat{border-left:1px solid var(--line)}
+.stat-label{color:var(--muted);font-size:12.5px;font-weight:600}
+.stat-icon{width:24px;height:24px;border-radius:7px;background:var(--surface2);color:var(--muted)}
+.stat-value{font-size:26px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat-foot{font-size:11.5px;color:var(--muted)}
+.panel,.tool-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px}
+.panel-title{font-size:15px;font-weight:650}
+.panel-desc{color:var(--muted);font-size:12.5px}
+.quick-action{border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text-soft, var(--text));padding:11px 12px;font-weight:600}
+.quick-action:hover{background:var(--brand2);border-color:color-mix(in srgb,var(--brand) 30%,var(--line))}
+.field label{font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:5px}
+.field input,.field select,.field textarea,.search input,.calc-input{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font-size:13.5px;padding:8px 11px}
+.field input:focus,.field select:focus,.field textarea:focus,.search input:focus,.calc-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
+.table-wrap{border:1px solid var(--line);border-radius:9px;overflow-x:auto}
+th{background:var(--surface2);border-bottom:1px solid var(--line);color:var(--muted);font-size:10.5px;letter-spacing:.09em}
+td{border-bottom:1px solid var(--line);font-size:13.5px}
+tbody tr:hover{background:var(--surface2)}
+.status-select{border-radius:999px;font-weight:650}
+.empty{color:var(--muted)}
+.empty h3{color:var(--text);font-weight:650}
+.overlay .modal{border-radius:18px;border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(38,32,18,.4)}
+.toast{border-radius:10px;background:var(--text);color:var(--bg)}
+.storage-warning{background:var(--amber-bg);border-color:color-mix(in srgb,var(--amber) 40%,var(--line));color:var(--text);border-radius:9px}
+.page-footer{color:var(--muted)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media(max-width:1080px){.layout{grid-template-columns:216px minmax(0,1fr);gap:20px}.stat-value{font-size:23px}}
+@media(max-width:820px){.app{padding:14px 14px 40px}.layout{display:block}.sidebar{position:sticky;top:0;z-index:30;margin:0 -14px 14px;padding:7px 14px;border-radius:0;border-left:0;border-right:0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}.business-box,.local-note{display:none}.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{width:auto;flex:none;white-space:nowrap;padding:7px 9px;font-size:12.5px}.nav button.active{box-shadow:inset 0 -2px 0 var(--brand)}.page-head h2{font-size:22px}.panel{padding:14px;border-radius:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+@media print{.sidebar,.topbar,.head-actions,.toolbar,.filters,.pagination,.row-actions,.page-footer,.overlay,.toast,.storage-warning{display:none!important}body{background:#fff;color:#000;font-size:11pt}.app{max-width:none;padding:0}.layout{display:block}.page{display:none!important}.page.active{display:block!important}.panel,.stat,.money-summary,.table-wrap,.tool-card{box-shadow:none;border-color:#bbb}}
+</style>
 </head>
 <body>
 <div class="storage-warning" id="storageWarning" role="alert" hidden><strong>Browser saving is blocked.</strong> OrderDesk can still open, but your changes may not be saved. Use the Backup button before closing, or try a browser that allows local website storage.</div>
