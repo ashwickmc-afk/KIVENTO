@@ -13,6 +13,7 @@
 
 
 ### Local
+- Makes the itemized order total visibly calculated and read-only, preventing the manual total field from being silently ignored.
 - Serializes saves within the same tab to avoid self-conflicts from overlapping save calls.
 - Makes order edits fail safely if the order disappeared, and normalizes edited orders.
 - Rejects non-finite or out-of-range item quantities and prices.
