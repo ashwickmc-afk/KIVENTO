@@ -16,6 +16,8 @@ A lightweight workspace for small business owners to keep orders, payments, deli
 
 <sub>Local edition · No account · No command line · Local data</sub>
 
+[![CI](https://github.com/ashwickmc-afk/orderdesk-local/actions/workflows/tests.yml/badge.svg)](https://github.com/ashwickmc-afk/orderdesk-local/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 </div>
 
 ---
@@ -58,9 +60,17 @@ The single `OrderDesk.html` file contains the Local app and its GST calculator. 
 **Use the Local edition for the simple experience.** The Cloud edition is separate and optional; it requires a Supabase account/project and technical setup.
 
 **Browser note:** Use a recent version of Chrome, Edge, Firefox or Safari. Local-file storage rules differ between browsers and can be blocked by privacy settings. OrderDesk displays a warning if it cannot save locally. Use **Backup** regularly to protect your records.
-## Screenshots and demo
+## See it before you download
 
-Screenshots and a demo video will be added after capturing the current app with fictional sample data. We do not use fabricated UI screenshots to represent the product.
+> **Product screenshots and demo video are coming.** We will add captures from the real app using fictional sample data—no mock screenshots pretending to be the product.
+
+## Why not just Excel or a paid app?
+
+- **Focused workflow:** Orders, delivery dates, payment history and customer balances are in one place.
+- **No account for Local:** Start without signup or a subscription.
+- **Owner-controlled data:** Local records stay in the browser/device profile; you can export and back them up.
+- **Simple setup:** One HTML file, opened in a browser.
+- **Open source:** Inspect the code, report issues and contribute.
 
 ## Choose your edition
 
@@ -102,6 +112,8 @@ The calculator performs arithmetic only. You must enter the rate that applies an
 More details: [docs/GST-RATES.md](docs/GST-RATES.md).
 
 ## Versions and project history
+
+Release notes and historical versions are maintained separately in [CHANGELOG.md](CHANGELOG.md) and [archive/README.md](archive/README.md). Current release: **v0.7.1 Local**.
 
 Older source snapshots are preserved in `archive/releases/` inside the complete source ZIP. v0.7.1 Local is the recommended maintained edition; v0.6.0 Cloud is an optional beta pending live Supabase testing.
 
