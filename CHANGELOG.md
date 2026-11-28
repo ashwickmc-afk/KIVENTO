@@ -2,6 +2,16 @@
 
 ## Unreleased — Bug-fix work in progress
 
+### Additional audit fixes
+- Keeps daily order-number sequences monotonic after deleting orders in Local and Cloud.
+- Updates Cloud status/delete handlers to check save results and restore data on local-save failure.
+- Allows Cloud sign-in/workspace entry to complete when the initial remote sync fails, with pending status.
+- Treats Cloud sync conflicts as blocked syncs instead of silently skipping them.
+- Validates Cloud numeric amounts and dates during normalization.
+- Updates Local footer/cache version and adds the Local core module to the service-worker offline cache.
+- Updates the Cloud service-worker cache version.
+
+
 ### Local
 - Serializes saves within the same tab to avoid self-conflicts from overlapping save calls.
 - Makes order edits fail safely if the order disappeared, and normalizes edited orders.
