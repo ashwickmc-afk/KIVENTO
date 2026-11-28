@@ -38,7 +38,7 @@ Cloud is more advanced. It needs a Supabase project, one-time database setup and
 
 1. Create a Supabase project.
 2. Open the SQL Editor.
-3. Run `apps/cloud/supabase/migrations/202611080001_orderdesk_cloud.sql`.
+3. Run every SQL file in `apps/cloud/supabase/migrations/` in filename order. This creates the schema and applies the workspace/backup size limits.
 4. Confirm `orderdesk_workspaces` and `orderdesk_backups` exist, Row Level Security (RLS) is enabled, and the `orderdesk_save_workspace(jsonb, bigint)` RPC exists.
 
 ### 2. Configure authentication
