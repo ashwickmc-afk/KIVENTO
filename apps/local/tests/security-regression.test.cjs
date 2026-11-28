@@ -43,8 +43,8 @@ test('Cloud customer, Money Book, and backup views escape user-controlled text',
   assert.match(cloudHTML, /esc\(e\.category\)/);
   assert.match(cloudHTML, /esc\(x\.description\|\|'OrderDesk backup'\)/);
   assert.match(cloudHTML, /data-cloud-restore=/);
-  assert.match(cloudHTML, /esc\\(x\\.id\\)/);\n  assert.match(cloudHTML, /Snapshot restored locally; cloud sync is pending/);
-});
+  assert.match(cloudHTML, /esc\(x\.id\)/);
+  assert.match(cloudHTML, /Snapshot restored locally; cloud sync is pending/);
 
 
 test('Cloud development version labels match cache generation', () => {
