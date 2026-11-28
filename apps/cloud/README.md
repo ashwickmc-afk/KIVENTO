@@ -1,4 +1,6 @@
-# OrderDesk v0.6.0 — Cloud Edition (Beta)
+# OrderDesk v0.7.2-beta.1 — Cloud Edition (Beta)
+
+**Development build:** aligned with current Local reliability work; this is not a formal release.
 
 The optional advanced edition rebuilds the v0.5 business-owner workflow with owner sign-in, one owner workspace across devices, revision-checked cloud synchronisation, cloud snapshots and the GST calculator. Customers do not receive accounts.
 
