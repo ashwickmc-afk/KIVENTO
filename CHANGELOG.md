@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — Bug-fix work in progress
+
+### Local
+- Serializes saves within the same tab to avoid self-conflicts from overlapping save calls.
+- Makes order edits fail safely if the order disappeared, and normalizes edited orders.
+- Rejects non-finite or out-of-range item quantities and prices.
+- Derives imported order totals from item lines when the amount is missing.
+- Removes linked automatic payment-income entries when an order or payment is deleted; adds payment edit/delete controls that update linked Money Book records.
+- Resets the quick-expense form after successful saves and preserves chosen dates when returning to a tab.
+- Clears legacy/fallback/theme/backup-reminder keys when the Clear Data action succeeds.
+- Prevents status and Money Book deletion handlers from reporting success after failed saves.
+- Regenerates the standalone launcher from the Local source.
+
+### Cloud
+- Marks zero-value orders as Paid, protects CSV exports from formula injection, and moves persisted sessions from localStorage to sessionStorage with legacy-session migration.
+- Cloud/Local data-model parity and full Cloud sync/security review remain open.
+
+**Not yet released:** awaiting the current CI run and manual browser workflow testing.
+
 ## 0.7.1 — Reliability patch
 - Prevents invalid Money Book entries from inserting `null` and breaking later renders.
 - Preserves unsaved Business name typing during unrelated renders.
