@@ -10,7 +10,7 @@ const cloudSW = fs.readFileSync(path.join(root, 'apps/cloud/service-worker.js'),
 test('Local service worker cleanup only deletes Local app caches', () => {
   assert.match(localSW, /orderdesk-local-v0\.7\.2/);
   assert.match(localSW, /key\.startsWith\('orderdesk-local-'\)/);
-  assert.match(localSW, /key === 'orderdesk-v0\\.7\\.2'/);
+  assert.match(localSW, /key === 'orderdesk-v0\.7\.2'/);
   assert.match(localSW, /key !== CACHE/);
 });
 
