@@ -6,7 +6,7 @@ This roadmap is a working plan, not a promise or fixed release schedule. Priorit
 
 - [ ] Capture real app screenshots with fictional sample records
 - [ ] Record a short product walkthrough
-- [ ] Publish a GitHub Release for the current Local version (v0.7.1)
+- [ ] Publish a GitHub Release for the next verified Local version (target v0.7.2)
 - [ ] Add repository topics and social-preview artwork
 - [ ] Add a browser-safe demo mode or resettable sample workspace before hosting a public demo
 - [ ] Collect feedback from the first small-business testers
@@ -18,6 +18,15 @@ This roadmap is a working plan, not a promise or fixed release schedule. Priorit
 - [ ] Optional merchant UPI payment link in reviewed WhatsApp reminder drafts
 - [ ] Hindi interface / translation support
 - [ ] Improve onboarding and backup explanation
+- [ ] CSV import mapping preview
+- [ ] Customer-level ledger
+- [ ] Recurring expenses
+- [ ] Date-range reports
+- [ ] Storage-quota warnings
+- [ ] Explicit schema-version migration strategy
+- [ ] Cloud parity with Local multi-item orders and payment history
+- [ ] Optional passphrase-encrypted Local backups
+- [ ] GST-inclusive pricing support
 
 ## Reliability
 
