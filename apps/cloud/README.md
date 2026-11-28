@@ -20,7 +20,7 @@ This is a beta. It has not been connected to or tested against your live Supabas
 ## Setup
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/202611080001_orderdesk_cloud.sql` in the Supabase SQL Editor.
+2. Run every SQL file in `supabase/migrations/` in filename order in the Supabase SQL Editor.
 3. Set the Supabase Auth Site URL and allowed redirect URLs to your local test URL and production HTTPS URL.
 4. Copy `cloud-config.example.js` to `cloud-config.js` and add the Supabase project URL and public publishable key. Never use a service-role/secret key in browser code.
 5. For local testing, run `python -m http.server 8765 --bind 127.0.0.1` from this folder and open `http://localhost:8765`.
