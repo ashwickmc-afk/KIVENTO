@@ -25,6 +25,9 @@
 - Regenerates the standalone launcher from the Local source.
 
 ### Cloud
+- Creates a downloadable local backup before resolving a Cloud sync conflict by loading the remote copy.
+- Distinguishes successful local snapshot restoration from a failed/pending Cloud sync.
+- Aligns the Cloud beta label and service-worker cache to `v0.7.2-beta.1`.
 - Marks zero-value orders as Paid, protects CSV exports from formula injection, and moves persisted sessions from localStorage to sessionStorage with legacy-session migration.
 - Cloud/Local data-model parity and full Cloud sync/security review remain open.
 
