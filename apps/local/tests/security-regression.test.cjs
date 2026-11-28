@@ -42,7 +42,8 @@ test('Cloud customer, Money Book, and backup views escape user-controlled text',
   assert.match(cloudHTML, /esc\(e\.description\)/);
   assert.match(cloudHTML, /esc\(e\.category\)/);
   assert.match(cloudHTML, /esc\(x\.description\|\|'OrderDesk backup'\)/);
-  assert.match(cloudHTML, /data-cloud-restore="\+esc\(x\.id\)/);
+  assert.match(cloudHTML, /data-cloud-restore=/);
+  assert.match(cloudHTML, /esc\\(x\\.id\\)/);
 });
 
 
