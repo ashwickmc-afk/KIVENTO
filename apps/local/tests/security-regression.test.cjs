@@ -24,6 +24,7 @@ test('Cloud UI escapes recent order item text and excludes cancelled orders from
   const cloudHTML = fs.readFileSync(path.join(root, 'apps/cloud/index.html'), 'utf8');
   assert.match(cloudHTML, /<td>\$\{esc\(o\.item\)\} <span class="subcell">× \$\{o\.quantity\}<\/span><\/td>/);
   assert.match(cloudHTML, /all\.filter\(c=>c\.orders\.filter\(o=>o\.status!=='Cancelled'\)\.length>1\)/);
+  assert.match(cloudHTML, /workspace exceeds the 5 MB limit/);
 });
 
 test('Cloud migration limits oversized workspaces and snapshots', () => {
