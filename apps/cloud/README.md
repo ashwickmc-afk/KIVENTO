@@ -15,6 +15,10 @@ The optional advanced edition rebuilds the v0.5 business-owner workflow with own
 - Manual cloud snapshots and best-effort daily snapshots, with restore controls.
 - Account deletion through a separately deployed Edge Function.
 
+## Known Local/Cloud differences
+
+Cloud beta does not yet match the Local edition's newer data model: Cloud orders currently use a single aggregate `amountPaid` field rather than dated payment-history records and itemized order lines. Do not expect payment-level edit/delete history or automatic payment-income reconciliation parity with Local. This remains an open development item.
+
 ## Beta warning
 
 This is a beta. It has not been connected to or tested against your live Supabase project. Test sign-up, confirmation, account isolation, sync, conflict handling, backup restore and account deletion with fictional records and separate test accounts/devices before using real customer or business information.
