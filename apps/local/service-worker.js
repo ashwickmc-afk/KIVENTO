@@ -1,5 +1,5 @@
-const CACHE = 'orderdesk-v0.6.0';
-const CORE = ['./', './index.html', './manifest.webmanifest', './gst-calculator.js', './public/icon.svg'];
+const CACHE = 'orderdesk-v0.7.2';
+const CORE = ['./', './index.html', './manifest.webmanifest', './gst-calculator.js', './orderdesk-core.js', './public/icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
