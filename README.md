@@ -1,16 +1,20 @@
 <div align="center">
 
+<img src="assets/orderdesk-logo.svg" alt="OrderDesk logo" width="300">
+
 # OrderDesk
 
-### Simple business management. No unnecessary complexity.
+### Less order chaos. More organised business.
 
 **Keep it simple. Keep it better.**
 
-A practical workspace for independent business owners who want to manage orders, payments, expenses and pricing without wrestling with complicated software.
+A lightweight workspace for small business owners to keep orders, payments, delivery dates and business money in one place.
 
-[**Download ZIP — extract and double-click `OrderDesk.html`**](https://github.com/ashwickmc-afk/orderdesk-local/archive/refs/heads/main.zip?download=1) · [Cloud edition — optional beta](apps/cloud/) · [Version history](archive/README.md)
+[**⬇️ Download OrderDesk (free)**](https://github.com/ashwickmc-afk/orderdesk-local/archive/refs/heads/main.zip?download=1)
 
-[Setup guide](docs/SETUP.md) · [Version history](CHANGELOG.md) · [Report a bug](https://github.com/ashwickmc-afk/orderdesk-local/issues)
+[Setup guide](docs/SETUP.md) · [Features](#what-it-helps-with) · [Feedback](https://github.com/ashwickmc-afk/orderdesk-local/issues/new/choose) · [Launch kit](docs/LAUNCH-KIT.md)
+
+<sub>Local edition · No account · No command line · Local data</sub>
 
 </div>
 
@@ -27,6 +31,15 @@ OrderDesk follows five simple rules:
 - **Respect the owner's data.** The Local edition keeps records on the owner's device.
 - **Keep control with the owner.** Customers do not need accounts or access to the workspace.
 - **Offer a choice.** Use Local for simplicity or Cloud when cross-device sync is worth the extra setup.
+
+## Who it's for
+
+OrderDesk is aimed at independent owners who currently organise work in WhatsApp chats, notebooks or spreadsheets:
+
+- 🧁 **Home bakers** — custom orders, delivery dates, payment tracking.
+- 🍱 **Tiffin and home-food sellers** — keep daily and recurring orders organised.
+- 🛍️ **Small sellers and boutiques** — track items, customers, dates and balances.
+- 🧵 **Handmade businesses** — keep order records and money notes together.
 
 ## Download and open OrderDesk
 
@@ -45,6 +58,10 @@ The single `OrderDesk.html` file contains the Local app and its GST calculator. 
 **Use the Local edition for the simple experience.** The Cloud edition is separate and optional; it requires a Supabase account/project and technical setup.
 
 **Browser note:** Use a recent version of Chrome, Edge, Firefox or Safari. Local-file storage rules differ between browsers and can be blocked by privacy settings. OrderDesk displays a warning if it cannot save locally. Use **Backup** regularly to protect your records.
+## Screenshots and demo
+
+Screenshots and a demo video will be added after capturing the current app with fictional sample data. We do not use fabricated UI screenshots to represent the product.
+
 ## Choose your edition
 
 | | Local edition | Cloud edition |
@@ -115,6 +132,17 @@ The app keeps the v0.5 IndexedDB database name. However, browsers may keep stora
 Cloud stores the signed-in owner's workspace in the Supabase project configured by the operator. Row Level Security (RLS) restricts each account to its own workspace. Cloud saves use a revision check; if another device has changed the workspace, OrderDesk stops automatic uploads instead of silently replacing that version. The app also keeps an owner-specific local cache and offers cloud snapshots/restore.
 
 Cloud is a **beta**. It has not been tested against your live Supabase project. Test with fictional records and separate test accounts/devices before using real customer information. Read [SECURITY.md](SECURITY.md) and [apps/cloud/README.md](apps/cloud/README.md). Never commit a Supabase service-role/secret key.
+
+## Feedback and first testers
+
+Found a bug, confusing step or missing feature? [Open an issue](https://github.com/ashwickmc-afk/orderdesk-local/issues/new/choose). Please use fictional sample data only—never attach real customer names, phone numbers, financial records, passwords or keys.
+
+We are especially interested in feedback from small-business owners:
+- What do you currently use to track orders and payments?
+- What felt confusing the first time you opened OrderDesk?
+- Which feature would make you use it again tomorrow?
+
+Promotion and demo content: [OrderDesk launch kit](docs/LAUNCH-KIT.md).
 
 ## Development checks
 
