@@ -18,5 +18,7 @@ jobs:
         run: git diff --exit-code -- OrderDesk.html
       - name: Run Local app regression tests
         run: node --test apps/local/tests/*.test.cjs
+      - name: Run Cloud GST regression tests
+        run: node --test apps/cloud/tests/*.test.cjs
       - name: Check source and generated JavaScript
         run: node tools/check-standalone.cjs
