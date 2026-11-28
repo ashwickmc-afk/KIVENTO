@@ -18,6 +18,13 @@
 @media(max-width:390px){.topbar{flex-direction:column}.top-actions{width:100%;justify-content:flex-end}.stats{grid-template-columns:1fr 1fr}.stat-value{font-size:20px}.quick-actions{grid-template-columns:1fr}.calc-grid{grid-template-columns:1fr}.profit-result{grid-template-columns:1fr 1fr}}
 .storage-warning{margin:12px auto;max-width:1180px;padding:12px 16px;border:1px solid var(--amber);background:var(--amber-bg);color:var(--text);border-radius:12px;font-size:13px}.storage-warning[hidden]{display:none}
 /* ===== OrderDesk Ledger redesign (reviewed UI layer) ===== */
+/* UI detail refinements */
+.nav .navicon svg{width:17px;height:17px;display:block}
+.stat.is-hero{background:var(--amber-bg)}
+.stat.is-hero .stat-label,.stat.is-hero .stat-foot{color:var(--amber)}
+.stat.is-hero .stat-value{color:var(--amber);font-size:29px}
+.stat.is-hero .stat-icon{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
+
 :root{
  --bg:#f6f3ec;--surface:#fffdf8;--surface2:#f2ede2;--surface-3:#e9e2d3;
  --text:#1b1a15;--muted:#6b6659;--line:#e4ddce;--line-2:#d3c9b5;
@@ -109,15 +116,15 @@ tbody tr:hover{background:var(--surface2)}
 <aside class="sidebar">
  <div class="business-box"><div class="eyebrow">Business workspace</div><strong id="businessNameSide">My Business</strong></div>
  <nav class="nav" aria-label="Main navigation">
-  <button class="active" data-page="overview"><span class="navicon">⌂</span>Overview</button>
-  <button data-page="orders"><span class="navicon">▤</span>Orders</button>
-  <button data-page="payments"><span class="navicon">₹</span>Payments to collect</button>
-  <button data-page="money"><span class="navicon">↕</span>Money book</button>
-  <button data-page="profit"><span class="navicon">％</span>Profit calculator</button>
+  <button class="active" data-page="overview"><span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.4 12 3.6l8.5 6.8V20a1 1 0 0 1-1 1h-4.6v-6.4H9.1V21H4.5a1 1 0 0 1-1-1z"/></svg></span>Overview</button>
+  <button data-page="orders"><span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.2 8h5.6M9.2 12h5.6M9.2 16h3.4"/></svg></span>Orders</button>
+  <button data-page="payments"><span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h11a2 2 0 0 1 2 2v1.5"/><path d="M3.5 7.5v9a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-4.2a2.4 2.4 0 0 0 0 4.8H20"/></svg></span>Payments to collect</button>
+  <button data-page="money"><span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.5A2 2 0 0 1 6.5 3.5H19v17H6.5a2 2 0 0 1-2-2z"/><path d="M4.5 17.2h14.6M8.5 7.5h6.5M8.5 11h6.5"/></svg></span>Money book</button>
+  <button data-page="profit"><span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg></span>Profit calculator</button>
   <button data-page="gst"><span class="navicon">₹</span>GST calculator</button>
-  <button data-page="calculator"><span class="navicon">＋</span>Calculator</button>
-  <button data-page="customers"><span class="navicon">♙</span>Customers</button>
-  <button data-page="settings"><span class="navicon">⚙</span>Settings & data</button>
+  <button data-page="calculator"><span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span>Calculator</button>
+  <button data-page="customers"><span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8.5" r="3"/><path d="M3.8 19.5a5.7 5.7 0 0 1 11.4 0M16.4 6.2a2.6 2.6 0 0 1 0 5.1M17.6 14.4a5.2 5.2 0 0 1 3.3 4.6"/></svg></span>Customers</button>
+  <button data-page="settings"><span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span>Settings & data</button>
  </nav>
  <div class="local-note"><strong>🔒 Saved on this device</strong>Your orders, customers and money records stay in this browser. No account or cloud connection.</div>
 </aside>
