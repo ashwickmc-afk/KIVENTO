@@ -34,3 +34,13 @@ test('Cloud migration limits oversized workspaces and snapshots', () => {
   assert.match(migration, /5242880/);
   assert.match(migration, /WORKSPACE_TOO_LARGE/);
 });
+
+test('Cloud customer, Money Book, and backup views escape user-controlled text', () => {
+  const cloudHTML = fs.readFileSync(path.join(root, 'apps/cloud/index.html'), 'utf8');
+  assert.match(cloudHTML, /esc\(c\.name\)/);
+  assert.match(cloudHTML, /esc\(c\.phone\|\|'No phone'\)/);
+  assert.match(cloudHTML, /esc\(e\.description\)/);
+  assert.match(cloudHTML, /esc\(e\.category\)/);
+  assert.match(cloudHTML, /esc\(x\.description\|\|'OrderDesk backup'\)/);
+  assert.match(cloudHTML, /data-cloud-restore="\+esc\(x\.id\)/);
+});
