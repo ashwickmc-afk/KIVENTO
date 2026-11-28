@@ -48,6 +48,6 @@ test('Cloud customer, Money Book, and backup views escape user-controlled text',
 
 test('Cloud development version labels match cache generation', () => {
   const cloudHTML = fs.readFileSync(path.join(root, 'apps/cloud/index.html'), 'utf8');
-  assert.match(cloudHTML, /OrderDesk v0\\.7\\.2-beta\\.1/);
-  assert.match(cloudSW, /orderdesk-cloud-v0\\.7\\.2-beta\\.1/);
+  assert.match(cloudHTML, /OrderDesk v0\.7\.2-beta\.1/);
+  assert.match(cloudSW, /orderdesk-cloud-v0\.7\.2-beta\.1/);
 });
