@@ -98,10 +98,10 @@ tbody tr:hover{background:var(--surface2)}
 <header class="topbar">
  <div class="brand"><div class="logo" aria-hidden="true">O</div><div><h1>OrderDesk</h1><p>Simple tools for running your business</p></div></div>
  <div class="top-actions">
-  <button class="btn icon" id="themeBtn" type="button" aria-label="Switch theme" title="Switch light or dark mode">◐</button>
-  <button class="btn" id="backupBtn" type="button">↓ Backup</button>
-  <button class="btn" id="restoreBtn" type="button">↑ Restore</button>
-  <button class="btn primary" id="installBtn" type="button" hidden>＋ Install app</button>
+  <button class="btn ghost icon" id="themeBtn" type="button" aria-label="Switch theme" title="Switch light or dark mode"><span aria-hidden="true">◐</span></button>
+  <button class="btn ghost" id="backupBtn" type="button">↓ Backup</button>
+  <button class="btn ghost" id="restoreBtn" type="button">↑ Restore</button>
+  <button class="btn soft" id="installBtn" type="button" hidden>＋ Install app</button>
   <input id="restoreFile" type="file" accept=".json,.csv,application/json,text/csv" hidden>
  </div>
 </header>
@@ -126,7 +126,7 @@ tbody tr:hover{background:var(--surface2)}
  <div class="page-head"><div><h2>Overview</h2><p id="todayLabel">Your business at a glance.</p></div><div class="head-actions"><button class="btn primary" id="overviewAddOrder">＋ Add order</button></div></div>
  <div class="stats">
   <div class="stat"><div class="stat-label">Total orders <span class="stat-icon">▤</span></div><div class="stat-value" id="statOrders">0</div><div class="stat-foot" id="statOrdersFoot">Orders saved on this device</div></div>
-  <div class="stat"><div class="stat-label">Payments to collect <span class="stat-icon" style="background:var(--amber-bg);color:var(--amber)">₹</span></div><div class="stat-value" id="statDue">₹0</div><div class="stat-foot">Outstanding on active orders</div></div>
+  <div class="stat is-hero"><div class="stat-label">Payments to collect <span class="stat-icon" style="background:var(--amber-bg);color:var(--amber)">₹</span></div><div class="stat-value" id="statDue">₹0</div><div class="stat-foot">Outstanding on active orders</div></div>
   <div class="stat"><div class="stat-label">Money in this month <span class="stat-icon" style="background:var(--green-bg);color:var(--green)">↗</span></div><div class="stat-value" id="statIncome">₹0</div><div class="stat-foot">Money book entries only</div></div>
   <div class="stat"><div class="stat-label">Expenses this month <span class="stat-icon" style="background:var(--red-bg);color:var(--red)">↘</span></div><div class="stat-value" id="statExpense">₹0</div><div class="stat-foot">Expenses recorded in money book</div></div>
  </div>
