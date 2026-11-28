@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190">
+<rect x="16" y="16" width="158" height="158" rx="38" fill="#5755d9"/>
+<path d="M56 127V63h17l48 45V63h18v64h-17L74 82v45z" fill="#fff"/>
+<circle cx="142" cy="145" r="13" fill="#a5a3ff"/>
+<text x="205" y="117" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="76" font-weight="760" letter-spacing="-3" fill="#182230">OrderDesk</text>
+</svg>
