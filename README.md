@@ -136,7 +136,7 @@ More details: [GST calculator limitations and reference links](docs/GST-RATES.md
 
 ## Versions and project history
 
-OrderDesk is actively being improved. The current Local release is **v0.7.1**. Additional reliability fixes and UI polish (including the SVG icon pass) are in progress. Full page-by-page visual inspection is pending; these changes are **not yet declared a release**. Check [CHANGELOG.md](CHANGELOG.md) for the unreleased work and validation status.
+OrderDesk is actively being improved. The current Local release is **v0.7.1**. Additional reliability fixes and page-by-page responsive UI polish (including SVG icon and layout passes) are in progress. Structural checks are recorded in the changelog; visual screenshot QA and the latest CI result are still pending. These changes are **not yet declared a release**. Check [CHANGELOG.md](CHANGELOG.md) for the unreleased work and validation status.
 
 | Version | Milestone | Highlights |
 |---|---|---|
