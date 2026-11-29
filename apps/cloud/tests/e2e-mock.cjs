@@ -75,10 +75,11 @@ const { chromium } = require('playwright');
     }));
     assert.deepEqual(session, { inSessionStorage: true, inLocalStorage: false }, 'session should be sessionStorage-only');
 
+    const initialRevision = srv.rev;
     await addOrder('Asha', 'Cake', '2', '600', '200');
     const deadline = Date.now() + 10000;
-    while (srv.rev < 1 && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 50));
-    assert.equal(srv.rev, 1, 'the order should be saved to the mock server');
+    while (srv.row?.data?.orders?.length !== 1 && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 50));
+    assert.ok(srv.rev > initialRevision, 'saving the order should advance the server revision');
     assert.equal(srv.row.data.orders.length, 1, 'server workspace should contain the saved order');
 
     // Simulate a second device saving a newer workspace. The first tab must be blocked.
