@@ -40,6 +40,7 @@
 ### Cloud browser QA
 - Adds a Playwright smoke test using a mocked Supabase API to cover owner sign-in/session storage, order save/revision increment, and stale-tab conflict blocking.
 - Runs the Cloud browser smoke test in a separate CI job; this does not replace live-project testing or a SQL/Edge Function review.
+- Fixes the Cloud sign-in overlay's hidden state so it stops intercepting clicks after sign-in.
 
 ### Cloud
 - Creates a downloadable local backup before resolving a Cloud sync conflict by loading the remote copy.
