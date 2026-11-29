@@ -22,3 +22,17 @@ jobs:
         run: node --test apps/cloud/tests/*.test.cjs
       - name: Check source and generated JavaScript
         run: node tools/check-standalone.cjs
+
+  cloud-browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Cloud mocked browser smoke test
+        run: node apps/cloud/tests/e2e-mock.cjs
