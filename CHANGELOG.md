@@ -2,6 +2,12 @@
 
 ## Unreleased — Bug-fix work in progress
 
+### Page-by-page responsive polish pass
+- Refined page headings, shared panel spacing, stat-card hierarchy, quick-action interactions, filters, table rhythm, row-action buttons, due-payment rows, Money Book tiles/entry form, customer cards, calculator keypad/results, GST breakdown, and Settings layout.
+- Added page-scoped responsive behavior at 820px, 480px and 360px to reduce cramped controls and prevent narrow-screen summary/form overflow. Orders table remains horizontally scrollable for its full dataset rather than dropping columns.
+- Standalone regenerated from source. Structural checks confirmed exact source-to-standalone parity, no duplicate static IDs, matching `data-*` hooks, no external standalone refs, and all current payment/save/reconciliation safeguards still present.
+- Visual screenshot QA and CI result for this commit remain pending; no release declared.
+
 ### UI polish in progress (presentation-only)
 - Replaces remaining interface glyphs in the brand mark, theme control, backup/restore actions, Overview summary and quick-action icons, search controls, GST navigation, empty states, order row actions, Money Book actions, and payment reminders with consistent inline SVG icons.
 - Regenerates the standalone `OrderDesk.html` from the Local source and its tested modules.
