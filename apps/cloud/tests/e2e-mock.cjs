@@ -67,6 +67,7 @@ const { chromium } = require('playwright');
     await page.locator('input[type=password]').fill('test-password-123');
     await page.locator('#cloudSubmit').click();
     await page.waitForFunction(() => document.getElementById('cloudAuthScreen').hidden, null, { timeout: 10000 });
+    assert.equal(await page.locator('#cloudAuthScreen').isVisible(), false, 'hidden auth overlay must not block the app');
 
     const session = await page.evaluate(() => ({
       inSessionStorage: !!sessionStorage.getItem('orderdesk_cloud_session_v6'),
