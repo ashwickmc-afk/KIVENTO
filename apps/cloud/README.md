@@ -36,6 +36,20 @@ This is a beta. It has not been connected to or tested against your live Supabas
 
 Detailed steps and test cases are in [../../docs/SETUP.md](../../docs/SETUP.md#cloud-edition).
 
+## Automated checks
+
+The repository CI runs the Local regression suite, Cloud GST regression suite, JavaScript/source checks, and a Cloud browser smoke test against a mocked Supabase API. The browser smoke test checks sign-in/session storage, saving an order, and stale-revision conflict blocking. It does **not** replace testing against a real Supabase project.
+
+To run the browser smoke test locally:
+
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+node apps/cloud/tests/e2e-mock.cjs
+```
+
+The mock test uses fictional records and does not connect to your Supabase project.
+
 ## Data and recovery
 
 Each authenticated owner has one cloud workspace. RLS restricts access to that owner. Every device has a separate local cache. A revision mismatch stops automatic upload; the owner must deliberately reload the current cloud copy or recover from a backup. Keep manual JSON backups. Snapshots are best-effort app-generated restore points, not provider-level backups.

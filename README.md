@@ -136,7 +136,7 @@ More details: [GST calculator limitations and reference links](docs/GST-RATES.md
 
 ## Versions and project history
 
-OrderDesk is actively being improved. The current Local release is **v0.7.1**. Reliability fixes and page-by-page responsive UI polish (including SVG icon and layout passes) are in progress. Structural checks and CI run [#242](https://github.com/ashwickmc-afk/orderdesk-local/actions/runs/46226853174) have passed; visual screenshot QA remains pending. These changes are **not yet declared a release**. Check [CHANGELOG.md](CHANGELOG.md) for the unreleased work and validation status.
+OrderDesk is actively being improved. The current Local release is **v0.7.1**. The optional Cloud edition is **v0.7.2-beta.1** (development beta, not a formal release). Reliability fixes and page-by-page responsive UI polish (including SVG icon and layout passes) are in progress. Structural checks and CI run [#242](https://github.com/ashwickmc-afk/orderdesk-local/actions/runs/46226853174) have passed; visual screenshot QA remains pending. These changes are **not yet declared a release**. Check [CHANGELOG.md](CHANGELOG.md) for the unreleased work and validation status.
 
 | Version | Milestone | Highlights |
 |---|---|---|
@@ -150,6 +150,7 @@ OrderDesk is actively being improved. The current Local release is **v0.7.1**. R
 | **0.6.0 Cloud beta** | Optional cloud edition | Owner-only workspace, Supabase, revision-checked sync, snapshots and GST |
 | **0.7.0 Local** | Data-integrity release | Dated payments, multi-item orders, Money Book editing/filtering, safer saves and test coverage |
 | **0.7.1 Local** | Reliability patch | Invalid-entry safeguards, settings edit preservation, backup reminder and calculator/CSV fixes |
+| **0.7.2-beta.1 Cloud** | Cloud beta development build | Owner-only Supabase sync, revision-conflict safeguards, cloud snapshots, account recovery/deletion workflow; not a formal release |
 
 Older snapshots are preserved in [archive/releases](archive/releases/). Historical versions are not maintained; use the current Local edition instead.
 
