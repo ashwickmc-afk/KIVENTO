@@ -2,6 +2,13 @@
 
 ## Unreleased — Bug-fix work in progress
 
+### UI polish in progress (presentation-only)
+- Replaces remaining interface glyphs in the brand mark, theme control, backup/restore actions, Overview summary and quick-action icons, search controls, GST navigation, empty states, order row actions, Money Book actions, and payment reminders with consistent inline SVG icons.
+- Regenerates the standalone `OrderDesk.html` from the Local source and its tested modules.
+- Structural verification confirmed exact source-to-standalone build parity, no standalone external asset/script references, matching IDs and `data-*` hooks, unique static IDs, and the payment-edit/delete hooks plus the save queue remain present.
+- Full design package is not merged wholesale: the uploaded design is v0.7.1 and lacks newer save-queue/payment-edit/delete safeguards in the current v0.7.2 development source. Full page-by-page visual inspection remains pending; headless browser rendering was unavailable in the review environment.
+- CI for these latest commits has not yet been independently confirmed. No new release is declared.
+
 ### Additional audit fixes
 - Keeps daily order-number sequences monotonic after deleting orders in Local and Cloud.
 - Updates Cloud status/delete handlers to check save results and restore data on local-save failure.
