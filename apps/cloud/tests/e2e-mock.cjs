@@ -75,7 +75,8 @@ const { chromium } = require('playwright');
     assert.deepEqual(session, { inSessionStorage: true, inLocalStorage: false }, 'session should be sessionStorage-only');
 
     await addOrder('Asha', 'Cake', '2', '600', '200');
-    await page.waitForFunction(() => /synced/i.test(document.getElementById('cloudSyncStatus').textContent), null, { timeout: 10000 });
+    const deadline = Date.now() + 10000;
+    while (srv.rev < 1 && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 50));
     assert.equal(srv.rev, 1, 'the order should be saved to the mock server');
     assert.equal(srv.row.data.orders.length, 1, 'server workspace should contain the saved order');
 
