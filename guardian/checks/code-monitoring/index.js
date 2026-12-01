@@ -60,6 +60,18 @@ export default {
 
     // Aggregate into final result
     const totalIssues = Object.values(results).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+    if (!results.diffScanExecuted) {
+      return {
+        name: 'code_monitoring',
+        status: 'NOT_TESTED',
+        severity: 'high',
+        message: 'Code monitoring diff scan did not execute',
+        evidence: [`Scanned ${files.length} files`, results.errors.join('; ') || 'Git diff unavailable'],
+        remediation: 'Run in a checkout with a reachable base branch',
+        confirmed: true,
+        heuristic: false
+      };
+    }
     
     if (totalIssues === 0 && !results.diffScanExecuted) {
       return {
@@ -121,7 +133,7 @@ export default {
       const base = process.env.GITHUB_BASE_REF || 'main';
       await git.fetch('origin', base);
       const baseSha = (await git.revparse(['FETCH_HEAD'])).trim();
-      const diff = await git.diff([`${baseSha}...HEAD]);
+      const diff = await git.diff([`${baseSha}...HEAD`]);
       const analysis = this.analyzeDiff(diff, sourceDirs);
       return { executed: true, base, changedSourceFiles: analysis.changedSourceFiles, suspiciousChanges: analysis.suspiciousChanges, regressions: analysis.regressions, error: null };
     } catch (error) {
