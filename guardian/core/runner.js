@@ -32,6 +32,7 @@ class Guardian {
     this.options = options;
     this.config = this.loadConfig();
     this.results = [];
+    this.selfValidationIncomplete = false;
     this.startTime = Date.now();
     this.safety = new SafetyRules(this.config.safety);
     this.state = new StateTracker(this.config.reporting);
@@ -112,6 +113,7 @@ class Guardian {
     const checks = [];
     
     for (const [name, config] of Object.entries(this.config.checks)) {
+      if (this.options.check && name !== this.options.check) continue;
       if (!config.enabled) continue;
       if (tiers.includes(config.tier)) {
         checks.push(name);
@@ -152,31 +154,35 @@ class Guardian {
   async runSelfValidation(runner) {
     console.log(chalk.bold.cyan('\n🔬 Running Guardian Self-Validation...\n'));
     const fixturesDir = resolve(PROJECT_ROOT, this.config.self_validation.fixtures_dir);
-    
+    const missing = [];
+
     if (!existsSync(fixturesDir)) {
-      console.log(chalk.yellow('No fixtures directory found, skipping self-validation'));
-      return;
-    }
-
-    // Test against known broken fixtures
-    const brokenDir = join(fixturesDir, 'broken');
-    if (existsSync(brokenDir)) {
-      for (const fixture of this.config.self_validation.must_detect) {
-        const fixturePath = join(brokenDir, fixture);
-        if (existsSync(fixturePath)) {
-          console.log(chalk.gray(`  Testing detection of ${fixture}...`));
-          // Run relevant checks against the fixture
-        }
-      }
-    }
-
-    // Verify no false passes on good fixtures
-    if (this.config.self_validation.must_not_report_false_pass) {
+      missing.push('fixtures directory');
+    } else {
+      const brokenDir = join(fixturesDir, 'broken');
       const goodDir = join(fixturesDir, 'good');
-      if (existsSync(goodDir)) {
-        console.log(chalk.gray('  Verifying no false positives on good code...'));
+      if (!existsSync(brokenDir)) missing.push('broken fixtures directory');
+      if (!existsSync(goodDir)) missing.push('good fixtures directory');
+      for (const fixture of this.config.self_validation.must_detect || []) {
+        if (!existsSync(join(brokenDir, fixture))) missing.push(`broken fixture: ${fixture}`);
       }
     }
+
+    // Fixture detection is not implemented. Never claim validation passed.
+    this.selfValidationIncomplete = true;
+    this.results.push({
+      name: 'self-validation',
+      status: 'NOT_TESTED',
+      severity: 'high',
+      message: 'Fixture-based self-validation is not implemented; validation did not execute.',
+      evidence: missing.length ? missing.map(item => `Missing ${item}`) : ['Fixture files exist but are not executed by Guardian'],
+      remediation: 'Implement fixture execution and assertions for broken and good fixtures.',
+      confirmed: true,
+      heuristic: false,
+      duration: 0,
+      timestamp: new Date().toISOString()
+    });
+    console.log(chalk.yellow('  NOT TESTED: fixture validation is not implemented. This run cannot pass validation.'));
   }
 
   async generateReports() {
@@ -234,10 +240,11 @@ class Guardian {
     console.log(chalk.gray(`Total checks: ${this.results.length}`));
 
     // Health summary
-    const hasCritical = bySeverity.critical > 0;
-    const hasHigh = bySeverity.high > 0;
+    const hasCritical = this.results.some(r => ['FAIL', 'ERROR'].includes(r.status) && r.severity === 'critical');
+    const hasHigh = this.results.some(r => ['FAIL', 'ERROR'].includes(r.status) && r.severity === 'high');
     const hasFailures = counts.FAIL > 0 || counts.ERROR > 0;
     const hasUnknown = counts.UNKNOWN > 0;
+    const hasIncomplete = counts.NOT_TESTED > 0 || counts.SKIPPED > 0 || this.results.length === 0 || this.selfValidationIncomplete;
 
     let health = 'HEALTHY';
     let healthColor = chalk.green;
@@ -246,6 +253,7 @@ class Guardian {
     else if (hasHigh) { health = 'UNHEALTHY'; healthColor = chalk.red; }
     else if (hasFailures) { health = 'DEGRADED'; healthColor = chalk.yellow; }
     else if (hasUnknown) { health = 'UNCERTAIN'; healthColor = chalk.yellow; }
+    else if (hasIncomplete) { health = 'INCOMPLETE'; healthColor = chalk.yellow; }
 
     console.log(healthColor(`\nOverall Health: ${health}`));
 
@@ -275,7 +283,8 @@ class Guardian {
     
     if (severities.includes('critical')) return 2;
     if (severities.includes('high')) return 1;
-    if (this.results.some(r => r.status === 'FAIL' || r.status === 'ERROR')) return 1;
+    if (this.results.some(r => ['FAIL', 'ERROR', 'UNKNOWN', 'NOT_TESTED', 'SKIPPED'].includes(r.status))) return 1;
+    if (this.selfValidationIncomplete || this.results.length === 0) return 1;
     return 0;
   }
 }
