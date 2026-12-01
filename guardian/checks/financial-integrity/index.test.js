@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import financialIntegrity from './index.js';
+
+const fixtureRoot = existsSync(join(process.cwd(), 'guardian', 'fixtures')) ? join(process.cwd(), 'guardian', 'fixtures') : join(process.cwd(), 'fixtures');
 
 function scanFinancialFixture(content, file) {
   return [
@@ -20,13 +22,13 @@ function scanFinancialFixture(content, file) {
 }
 
 test('financial scanner detects intentionally broken financial fixture', () => {
-  const file = join(process.cwd(), 'fixtures', 'broken', 'financial_calculation_error.js');
+  const file = join(fixtureRoot, 'broken', 'financial_calculation_error.js');
   const content = readFileSync(file, 'utf8');
   assert.ok(scanFinancialFixture(content, file).length > 0);
 });
 
 test('financial scanner does not flag good financial fixture', () => {
-  const file = join(process.cwd(), 'fixtures', 'good', 'proper_financial.js');
+  const file = join(fixtureRoot, 'good', 'proper_financial.js');
   const content = readFileSync(file, 'utf8');
   assert.deepEqual(scanFinancialFixture(content, file), []);
 });
