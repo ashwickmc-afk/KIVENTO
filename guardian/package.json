@@ -12,7 +12,7 @@
     "guardian:p3": "node core/runner.js --tier P3",
     "guardian:validate": "node core/runner.js --validate",
     "guardian:ci": "node core/runner.js --ci",
-    "test": "node --test core/**/*.test.js checks/**/*.test.js"
+    "test": "node --test"
   },
   "keywords": [
     "ci",
