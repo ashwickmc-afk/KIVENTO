@@ -12,7 +12,7 @@
     "guardian:p3": "node core/runner.js --tier P3",
     "guardian:validate": "node core/runner.js --validate",
     "guardian:ci": "node core/runner.js --ci",
-    "test": "node --test core/check-runner.test.js core/github.test.js core/exit-code.test.js core/safety.test.js checks/code-monitoring/index.test.js checks/automated-testing/index.test.js checks/bug-detection/index.test.js checks/financial-integrity/index.test.js checks/self-integrity/index.test.js"
+    "test": "node --test core/check-runner.test.js core/github.test.js core/exit-code.test.js core/safety.test.js checks/build-integrity/index.test.js checks/security-monitoring/index.test.js checks/reporting/index.test.js checks/alerting/index.test.js checks/code-monitoring/index.test.js checks/automated-testing/index.test.js checks/bug-detection/index.test.js checks/financial-integrity/index.test.js checks/self-integrity/index.test.js"
   },
   "keywords": [
     "ci",
