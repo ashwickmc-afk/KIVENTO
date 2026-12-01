@@ -35,3 +35,6 @@ test('parse order lines retains line discount details and normalizes historical 
 
 
 test('percentage discounts are capped in normalized records and invalid line percentages are rejected',()=>{const p=Core.normalizeOrder({customer:'A',items:[{name:'X',quantity:1,unitPrice:100,lineDiscountType:'percent',lineDiscountValue:500}],amount:0,orderDiscountType:'percent',orderDiscountValue:500});assert.equal(p.items[0].lineDiscountValue,100);assert.equal(p.orderDiscountValue,100);assert.throws(()=>Core.parseOrderItems('X | 1 | 100 | piece | p | percent | 101',{}))});
+
+
+test('invoice model includes item discounts, order discount, payments, and balance',()=>{const m=Core.getInvoiceModel({amount:189,items:[{name:'A',quantity:2,unitPrice:100,lineDiscountType:'percent',lineDiscountValue:10},{name:'B',quantity:1,unitPrice:50,lineDiscountType:'flat',lineDiscountValue:20}],orderDiscountType:'percent',orderDiscountValue:10,payments:[{amount:40},{amount:30}]});assert.equal(m.itemSubtotal,250);assert.equal(m.lineDiscountTotal,40);assert.equal(m.orderDiscountAmount,21);assert.equal(m.total,189);assert.equal(m.paid,70);assert.equal(m.balance,119);assert.equal(m.rows[0].net,180)});
