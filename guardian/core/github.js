@@ -314,7 +314,8 @@ export class GitHubIntegration {
     const hasFail = results.some(r => r.status === 'FAIL' || r.status === 'ERROR');
 
     if (hasCritical || hasHigh || hasFail) return 'failure';
-    if (results.some(r => ['UNKNOWN', 'NOT_TESTED', 'SKIPPED'].includes(r.status))) return 'neutral';
+    // Unverified outcomes must block rather than appear merge-safe.
+    if (results.some(r => ['UNKNOWN', 'NOT_TESTED', 'SKIPPED'].includes(r.status))) return 'failure';
     if (results.length === 0) return 'neutral';
     return 'success';
   }
