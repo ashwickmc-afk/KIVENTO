@@ -1,0 +1,40 @@
+{
+  "name": "guardian-bot",
+  "version": "1.0.0",
+  "description": "OrderDesk CI/CD Pipeline - Never lies about health",
+  "main": "core/runner.js",
+  "type": "module",
+  "scripts": {
+    "guardian": "node core/runner.js --all",
+    "guardian:p0": "node core/runner.js --tier P0",
+    "guardian:p1": "node core/runner.js --tier P1",
+    "guardian:p2": "node core/runner.js --tier P2",
+    "guardian:p3": "node core/runner.js --tier P3",
+    "guardian:validate": "node core/runner.js --validate",
+    "guardian:ci": "node core/runner.js --ci",
+    "test": "node --test core/**/*.test.js checks/**/*.test.js"
+  },
+  "keywords": ["ci", "cd", "security", "financial", "data-integrity"],
+  "author": "OrderDesk",
+  "license": "MIT",
+  "dependencies": {
+    "yaml": "^2.4.0",
+    "glob": "^10.3.0",
+    "eslint": "^8.50.0",
+    "@eslint/js": "^8.50.0",
+    "esprima": "^4.0.1",
+    "acorn": "^8.10.0",
+    "simple-git": "^3.20.0",
+    "octokit": "^4.0.0",
+    "jsdom": "^22.1.0",
+    "csv-parse": "^5.5.0",
+    "ajv": "^8.12.0",
+    "chalk": "^5.3.0",
+    "ora": "^7.0.1",
+    "cli-table3": "^0.6.3",
+    "date-fns": "^2.30.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.0"
+  }
+}

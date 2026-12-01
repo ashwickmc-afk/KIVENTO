@@ -1,0 +1,155 @@
+# Guardian Check Definitions
+# Each check module should implement the required interface
+
+checks:
+  # P0 - Critical (run on every push/PR/release)
+  code_monitoring:
+    name: "Code Monitoring"
+    description: "Scan code for suspicious changes, regressions, broken references, dead code, debug code, TODOs"
+    tier: "P0"
+    critical: true
+    category: "code_quality"
+    implements:
+      - "scan_on_push"
+      - "scan_on_pr"
+      - "scan_on_schedule"
+  
+  bug_detection:
+    name: "Bug Detection"
+    description: "Detect JS errors, broken handlers, missing DOM, undefined functions, async errors, save failures"
+    tier: "P0"
+    critical: true
+    category: "code_quality"
+    implements:
+      - "scan_on_push"
+      - "scan_on_pr"
+      - "scan_on_schedule"
+  
+  financial_integrity:
+    name: "Financial Integrity"
+    description: "Validate all financial calculations, payments, GST, profit, Money Book, rounding"
+    tier: "P0"
+    critical: true
+    category: "financial"
+    implements:
+      - "scan_on_push"
+      - "scan_on_pr"
+      - "scan_on_schedule"
+      - "scan_on_release"
+    tags: ["payment", "order", "gst", "profit", "money_book", "rounding"]
+  
+  data_integrity:
+    name: "Data Integrity"
+    description: "Detect data loss, duplicate IDs, corrupted records, CSV issues, backup/restore, multi-tab conflicts"
+    tier: "P0"
+    critical: true
+    category: "data"
+    implements:
+      - "scan_on_push"
+      - "scan_on_pr"
+      - "scan_on_schedule"
+      - "scan_on_release"
+    tags: ["storage", "backup", "csv", "indexeddb", "localstorage", "migration"]
+  
+  automated_testing:
+    name: "Automated Testing"
+    description: "Run Local/Cloud tests, regression suite, integration, smoke, financial flows, backup/restore, edge cases"
+    tier: "P0"
+    critical: true
+    category: "testing"
+    implements:
+      - "scan_on_push"
+      - "scan_on_pr"
+      - "scan_on_schedule"
+      - "scan_on_release"
+    tags: ["local", "cloud", "regression", "integration", "smoke", "financial_flows"]
+  
+  security_monitoring:
+    name: "Security Monitoring"
+    description: "XSS, injection, unsafe HTML/innerHTML, secrets, auth, dependencies, external scripts"
+    tier: "P0"
+    critical: true
+    category: "security"
+    implements:
+      - "scan_on_push"
+      - "scan_on_pr"
+      - "scan_on_schedule"
+      - "scan_on_release"
+    tags: ["xss", "injection", "secrets", "auth", "deps", "csp"]
+  
+  build_integrity:
+    name: "Build & Deployment Integrity"
+    description: "Verify standalone HTML build, missing files, stale builds, source/build mismatch, artifacts"
+    tier: "P0"
+    critical: true
+    category: "build"
+    implements:
+      - "scan_on_push"
+      - "scan_on_pr"
+      - "scan_on_release"
+    tags: ["standalone", "bundle", "release", "cloud_config"]
+  
+  # P1 - Important (run on push/schedule)
+  self_integrity:
+    name: "Guardian Self-Integrity"
+    description: "Test Guardian modules, validate reports, detect false-greens, stale reports, skipped checks"
+    tier: "P1"
+    critical: false
+    category: "meta"
+    implements:
+      - "scan_on_push"
+      - "scan_on_schedule"
+      - "scan_on_validate"
+  
+  reporting:
+    name: "Reporting Validation"
+    description: "Validate report completeness, severity, evidence, remediation, trends"
+    tier: "P1"
+    critical: false
+    category: "meta"
+    implements:
+      - "scan_on_push"
+      - "scan_on_pr"
+      - "scan_on_schedule"
+  
+  alerting:
+    name: "Alerting & Issue Automation"
+    description: "GitHub Issues, PR comments, deduplication, recovery closure, notifications"
+    tier: "P1"
+    critical: false
+    category: "meta"
+    implements:
+      - "scan_on_push"
+      - "scan_on_pr"
+      - "scan_on_schedule"
+  
+  # P2 - Enhanced (run on push/PR)
+  intelligent:
+    name: "Intelligent Behavior"
+    description: "Risk-based scanning, deep/lightweight triggers, affected components, commit comparison"
+    tier: "P2"
+    critical: false
+    category: "intelligence"
+    implements:
+      - "scan_on_push"
+      - "scan_on_pr"
+
+# Check Result Interface (all modules must return this)
+result_interface:
+  required_fields:
+    - name: "string"
+    - status: "PASS|FAIL|UNKNOWN|NOT_TESTED|ERROR|SKIPPED"
+    - severity: "critical|high|medium|low"
+    - message: "string"
+    - evidence: "array[string]"
+    - remediation: "string"
+    - confirmed: "boolean"
+    - heuristic: "boolean"
+    - duration: "number (ms)"
+    - timestamp: "ISO8601 string"
+  optional_fields:
+    - file: "string"
+    - line: "number"
+    - column: "number"
+    - endLine: "number"
+    - endColumn: "number"

@@ -1,0 +1,198 @@
+# Guardian Configuration for OrderDesk
+# All paths relative to repository root
+
+repository:
+  root: "."
+  source_dirs:
+    - "apps/local"
+    - "apps/cloud"
+    - "downloads"
+  test_dirs:
+    - "tests"
+    - "guardian/fixtures"
+  build_dirs:
+    - "dist"
+    - "build"
+  ignore_patterns:
+    - "node_modules/**"
+    - ".git/**"
+    - "archive/**"
+    - "guardian/fixtures/broken/**"
+    - "**/*.min.js"
+    - "**/*.map"
+
+# Check enable/disable - ALL ENABLED BY DEFAULT
+checks:
+  code_monitoring:
+    enabled: true
+    tier: "P0"
+    scan_on: ["push", "pr", "schedule"]
+  
+  bug_detection:
+    enabled: true
+    tier: "P0"
+    scan_on: ["push", "pr", "schedule"]
+  
+  financial_integrity:
+    enabled: true
+    tier: "P0"
+    scan_on: ["push", "pr", "schedule", "release"]
+    critical: true  # Never skip
+  
+  data_integrity:
+    enabled: true
+    tier: "P0"
+    scan_on: ["push", "pr", "schedule", "release"]
+    critical: true
+  
+  automated_testing:
+    enabled: true
+    tier: "P0"
+    scan_on: ["push", "pr", "schedule", "release"]
+    critical: true
+  
+  security_monitoring:
+    enabled: true
+    tier: "P0"
+    scan_on: ["push", "pr", "schedule", "release"]
+    critical: true
+  
+  build_integrity:
+    enabled: true
+    tier: "P0"
+    scan_on: ["push", "pr", "release"]
+    critical: true
+  
+  self_integrity:
+    enabled: true
+    tier: "P1"
+    scan_on: ["push", "schedule", "validate"]
+  
+  reporting:
+    enabled: true
+    tier: "P1"
+    scan_on: ["push", "pr", "schedule"]
+  
+  alerting:
+    enabled: true
+    tier: "P1"
+    scan_on: ["push", "pr", "schedule"]
+  
+  intelligent:
+    enabled: true
+    tier: "P2"
+    scan_on: ["push", "pr"]
+
+# Severity thresholds
+severity:
+  critical:
+    exit_code: 2
+    block_merge: true
+    create_issue: true
+    notify_immediately: true
+  
+  high:
+    exit_code: 1
+    block_merge: true
+    create_issue: true
+    notify_immediately: false
+  
+  medium:
+    exit_code: 1
+    block_merge: false
+    create_issue: false
+    notify_immediately: false
+  
+  low:
+    exit_code: 0
+    block_merge: false
+    create_issue: false
+    notify_immediately: false
+
+# Risk-based scanning
+intelligent_scan:
+  enabled: true
+  deep_scan_triggers:
+    - files: ["**/*financial*", "**/*payment*", "**/*money*", "**/*gst*"]
+      reason: "Financial code changed"
+    - files: ["**/*data*", "**/*storage*", "**/*backup*", "**/*import*"]
+      reason: "Data layer code changed"
+    - files: ["**/*auth*", "**/*security*", "**/*crypto*"]
+      reason: "Security code changed"
+    - files: ["package*.json", "yarn.lock", "pnpm-lock.yaml"]
+      reason: "Dependencies changed"
+    - lines_changed: 500
+      reason: "Large change set"
+  
+  lightweight_scan_triggers:
+    - files: ["**/*.md", "**/*.txt", "**/*.json"]
+      reason: "Documentation/config only"
+    - lines_changed: 50
+      reason: "Small change set"
+
+# GitHub Integration
+github:
+  enabled: true
+  token_env: "GUARDIAN_GITHUB_TOKEN"
+  repo: "ashwickmc-afk/orderdesk-local"
+  permissions:
+    contents: "read"
+    issues: "write"
+    pull_requests: "write"
+    checks: "write"
+  issue_labels:
+    critical: "guardian:critical"
+    high: "guardian:high"
+    medium: "guardian:medium"
+    low: "guardian:low"
+  pr_comment_template: "guardian-pr-comment.md"
+  issue_template: "guardian-issue.md"
+
+# Safety rules (NON-NEGOTIABLE)
+safety:
+  never_modify_production: true
+  never_auto_merge: true
+  never_destructive_operations: true
+  no_secrets_in_logs: true
+  no_false_pass_on_error: true
+  missing_check_is_unknown: true
+  tests_not_executed_is_not_tested: true
+  heuristic_findings_labeled: true
+  protect_main_branch: true
+  least_privilege_permissions: true
+
+# Reporting
+reporting:
+  formats: ["console", "json", "html"]
+  output_dir: "guardian-reports"
+  keep_history: 30
+  trend_tracking: true
+  include_evidence: true
+  include_remediation: true
+  distinguish_confirmed_from_suspicious: true
+  show_skipped_checks: true
+  show_test_counts: true
+  show_execution_duration: true
+  overall_health_summary: true
+
+# Alerting
+alerting:
+  deduplicate_issues: true
+  close_on_recovery: true
+  only_close_after_confirmed_on_main: true
+  pr_comments_on_findings: true
+  notify_on: ["critical", "high"]
+  avoid_spam: true
+  failure_history_days: 90
+
+# Self-validation fixtures
+self_validation:
+  fixtures_dir: "guardian/fixtures"
+  run_on: ["validate", "schedule"]
+  must_detect:
+    - "financial_calculation_error"
+    - "data_corruption"
+    - "xss_vulnerability"
+    - "broken_import"
+    - "false_green_test"
+  must_not_report_false_pass: true
