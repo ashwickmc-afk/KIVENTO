@@ -34,6 +34,7 @@ test('parseJS rejects malformed JavaScript instead of returning a tolerant AST',
 test('check module directory names normalize hyphens to config underscores', async () => {
   const root = mkdtempSync(join(tmpdir(), 'guardian-module-map-'));
   try {
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ type: 'module' }));
     const checkDir = join(root, 'guardian', 'checks', 'financial-integrity');
     const config = { checks: { financial_integrity: { enabled: true } } };
     const safety = { enforceResult(result) { return result; } };
