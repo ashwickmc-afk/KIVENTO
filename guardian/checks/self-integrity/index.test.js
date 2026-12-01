@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import selfIntegrity from './index.js';
@@ -29,7 +29,7 @@ test('fixture discovery is not counted as executed validation', async () => {
 
 test('self-validation executes fixture detection and verifies good fixture', async () => {
   const { resolve } = await import('path');
-  const root = resolve(process.cwd(), '..');
+  const root = existsSync(resolve(process.cwd(), 'guardian', 'fixtures')) ? process.cwd() : resolve(process.cwd(), '..');
   const result = await selfIntegrity.testAgainstFixtures(root, {
     self_validation: {
       fixtures_dir: 'guardian/fixtures',
