@@ -67,6 +67,8 @@ class Guardian {
     const runner = new CheckRunner(this.config, PROJECT_ROOT, this.safety);
     
     for (const checkName of checksToRun) {
+      // Reporting validation needs a current provisional report, not a report from a prior run.
+      if (checkName === 'reporting') await this.generateReports();
       const spinner = ora(`Running ${checkName}...`).start();
       try {
         const result = await runner.runCheck(checkName);
