@@ -14,7 +14,13 @@
     "guardian:ci": "node core/runner.js --ci",
     "test": "node --test core/**/*.test.js checks/**/*.test.js"
   },
-  "keywords": ["ci", "cd", "security", "financial", "data-integrity"],
+  "keywords": [
+    "ci",
+    "cd",
+    "security",
+    "financial",
+    "data-integrity"
+  ],
   "author": "OrderDesk",
   "license": "MIT",
   "dependencies": {
@@ -32,7 +38,8 @@
     "chalk": "^5.3.0",
     "ora": "^7.0.1",
     "cli-table3": "^0.6.3",
-    "date-fns": "^2.30.0"
+    "date-fns": "^2.30.0",
+    "commander": "^12.1.0"
   },
   "devDependencies": {
     "@types/node": "^20.8.0"
