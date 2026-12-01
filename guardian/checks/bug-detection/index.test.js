@@ -27,3 +27,8 @@ test('broken-import scanner detects missing relative import and accepts existing
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('syntax scanner accepts modern ECMAScript syntax', async () => {
+  const issues = await bugDetection.checkSyntaxErrors('const value = input?.name ?? "default";', 'modern.js');
+  assert.deepEqual(issues, []);
+});
