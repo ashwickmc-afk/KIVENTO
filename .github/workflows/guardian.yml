@@ -19,13 +19,14 @@ jobs:
       contents: read
     steps:
       - name: Checkout pull request
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
+          package-manager-cache: false
       - name: Install Guardian dependencies
         run: |
           cd guardian
@@ -37,7 +38,7 @@ jobs:
           npm install --package-lock-only
       - name: Upload dependency audit report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: guardian-dependency-audit-and-lock
           path: |
@@ -62,13 +63,14 @@ jobs:
       contents: read
     steps:
       - name: Checkout pull request
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
+          package-manager-cache: false
       - name: Install Guardian dependencies
         run: |
           cd guardian
@@ -85,7 +87,7 @@ jobs:
           GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
       - name: Upload application scan reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: guardian-pr-app-scan
           path: guardian-reports/
@@ -100,13 +102,14 @@ jobs:
       contents: read
     steps:
       - name: Checkout Guardian branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
+          package-manager-cache: false
       - name: Install Guardian dependencies
         run: |
           cd guardian
@@ -122,7 +125,7 @@ jobs:
         continue-on-error: true
       - name: Upload branch Guardian reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: guardian-branch-reports
           path: guardian-reports/
@@ -141,14 +144,15 @@ jobs:
       checks: write
     steps:
       - name: Checkout trusted main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
+          package-manager-cache: false
       - name: Install Guardian dependencies
         run: |
           cd guardian
@@ -169,14 +173,14 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
       - name: Upload Guardian Reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: guardian-reports
           path: guardian-reports/
           retention-days: 30
       - name: Upload Guardian HTML Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: guardian-report-html
           path: guardian-reports/guardian-report.html
