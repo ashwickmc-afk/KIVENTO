@@ -83,28 +83,27 @@ export default {
   },
 
   async checkSyntaxErrors(content, file) {
-    const issues = [];
     try {
       const esprima = await import('esprima');
       esprima.parseModule(content, { tolerant: false });
-    } catch (err) {
-      if (err.loc || err.lineNumber) {
-        issues.push({
+      return [];
+    } catch (esprimaError) {
+      try {
+        const acorn = await import('acorn');
+        acorn.parse(content, { ecmaVersion: 'latest', sourceType: 'module' });
+        return [];
+      } catch (acornError) {
+        const line = acornError.loc?.line || acornError.lineNumber || esprimaError.loc?.line || esprimaError.lineNumber || 0;
+        return [{
           type: 'syntax_error',
-          file, line: err.loc?.line || err.lineNumber, severity: 'critical',
-          message: `Syntax error: ${err.message}`
-        });
-      } else {
-        issues.push({
-          type: 'syntax_error',
-          file, line: 0, severity: 'critical',
-          message: `Syntax error: ${err.message}`
-        });
+          file,
+          line,
+          severity: 'critical',
+          message: `Syntax error: ${acornError.message}`
+        }];
       }
     }
-    return issues;
   },
-
   checkUndefinedReferences(content, file) {
     const issues = [];
     const lines = content.split('\n');
