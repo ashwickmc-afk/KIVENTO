@@ -27,6 +27,7 @@ const {chromium}=require('playwright');
   await page.locator('#fCustomer').fill('Browser Test Customer');
   const option=page.locator('#fProductSelect option').filter({hasText:'Tea'}).first();
   await page.locator('#fProductSelect').selectOption(await option.getAttribute('value'));
+  await page.locator('#fProductQty').fill('2');
   await page.locator('#fProductDiscountType').selectOption('percent');
   await page.locator('#fProductDiscountValue').fill('10');
   await page.locator('#addCatalogueItem').click();
