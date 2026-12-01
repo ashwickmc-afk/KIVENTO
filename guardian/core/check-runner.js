@@ -35,7 +35,8 @@ export class CheckRunner {
       if (existsSync(modulePath)) {
         try {
           const module = await import(pathToFileURL(modulePath).href);
-          this.checkModules.set(category, module.default || module);
+          // Configuration uses underscores; check directories use hyphens. Normalize names to the config key.
+          this.checkModules.set(category.replace(/-/g, '_'), module.default || module);
         } catch (err) {
           console.warn(chalk.yellow(`Warning: Could not load check module ${category}: ${err.message}`));
         }
