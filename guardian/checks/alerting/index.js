@@ -85,57 +85,17 @@ export default {
     const issues = [];
     const { existsSync, readFileSync } = await import('fs');
     const { resolve } = await import('path');
-    
-    // Check for GitHub workflow
     const workflowDir = resolve(projectRoot, '.github/workflows');
+    const guardianWorkflow = resolve(workflowDir, 'guardian.yml');
     if (!existsSync(workflowDir)) {
-      issues.push({
-        type: 'missing_github_workflows',
-        file: '.github/workflows', line: 0, severity: 'high',
-        message: 'No GitHub workflows directory found'
-      });
+      issues.push({ type: 'missing_github_workflows', file: '.github/workflows', line: 0, severity: 'high', message: 'No GitHub workflows directory found' });
+    } else if (!existsSync(guardianWorkflow)) {
+      issues.push({ type: 'guardian_not_in_workflow', file: '.github/workflows/guardian.yml', line: 0, severity: 'high', message: 'Guardian workflow file missing' });
     } else {
-      const { glob } = await import('glob');
-      const workflows = await glob('*.yml', { cwd: workflowDir, absolute: true });
-      if (workflows.length === 0) {
-        issues.push({
-          type: 'no_workflow_files',
-          file: '.github/workflows', line: 0, severity: 'high',
-          message: 'No workflow YAML files found'
-        });
-      } else {
-        // Check if any workflow runs Guardian
-        let hasGuardian = false;
-        for (const wf of workflows) {
-          const content = readFileSync(wf, 'utf8');
-          if (/guardian/i.test(content)) {
-            hasGuardian = true;
-            break;
-          }
-        }
-        if (!hasGuardian) {
-          issues.push({
-            type: 'guardian_not_in_workflow',
-            file: '.github/workflows', line: 0, severity: 'high',
-            message: 'No workflow runs Guardian'
-          });
-        }
-      }
+      const content = readFileSync(guardianWorkflow, 'utf8');
+      if (!/guardian/i.test(content)) issues.push({ type: 'guardian_not_in_workflow', file: guardianWorkflow, line: 0, severity: 'high', message: 'Guardian workflow does not reference Guardian' });
+      if (!content.includes('GUARDIAN_GITHUB_TOKEN') && !content.includes('GITHUB_TOKEN')) issues.push({ type: 'missing_github_token', file: guardianWorkflow, line: 0, severity: 'medium', message: 'Guardian trusted job lacks token reference' });
     }
-
-    // Check for GUARDIAN_GITHUB_TOKEN secret reference
-    const workflowFiles = await import('glob').then(m => m.glob('*.yml', { cwd: workflowDir, absolute: true }));
-    for (const wf of workflowFiles) {
-      const content = readFileSync(wf, 'utf8');
-      if (!content.includes('GUARDIAN_GITHUB_TOKEN') && !content.includes('GITHUB_TOKEN')) {
-        issues.push({
-          type: 'missing_github_token',
-          file: wf, line: 0, severity: 'medium',
-          message: 'Workflow missing GitHub token reference'
-        });
-      }
-    }
-
     return { configured: issues.length === 0, issues };
   },
 
@@ -192,26 +152,12 @@ export default {
     const issues = [];
     const { readFileSync, existsSync } = await import('fs');
     const { resolve } = await import('path');
-    
     const githubFile = resolve(projectRoot, 'guardian/core/github.js');
     if (existsSync(githubFile)) {
       const content = readFileSync(githubFile, 'utf8');
-      if (!content.includes('postPRComment') && !content.includes('createComment')) {
-        issues.push({
-          type: 'missing_pr_comments',
-          file: githubFile, line: 0, severity: 'medium',
-          message: 'GitHub integration missing PR comment functionality'
-        });
-      }
-      if (!content.includes('updateComment') && !content.includes('update.*comment')) {
-        issues.push({
-          type: 'missing_comment_update',
-          file: githubFile, line: 0, severity: 'medium',
-          message: 'PR comments should update instead of creating duplicates'
-        });
-      }
+      if (!/postPRComment|createComment/.test(content)) issues.push({ type: 'missing_pr_comments', file: githubFile, line: 0, severity: 'medium', message: 'GitHub integration missing PR comment functionality' });
+      if (!/updateComment|updatePRComment|findExistingComment/.test(content)) issues.push({ type: 'missing_comment_update', file: githubFile, line: 0, severity: 'medium', message: 'PR comments should update instead of creating duplicates' });
     }
-    
     return { working: issues.length === 0, issues };
   },
 
