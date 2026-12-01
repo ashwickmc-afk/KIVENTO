@@ -125,11 +125,12 @@ export class GitHubIntegration {
   }
 
   getOverallStatus(results) {
-    const hasCritical = results.some(r => r.severity === 'critical' && r.status === 'FAIL');
-    const hasHigh = results.some(r => r.severity === 'high' && r.status === 'FAIL');
+    const hasCritical = results.some(r => ['FAIL', 'ERROR'].includes(r.status) && r.severity === 'critical');
+    const hasHigh = results.some(r => ['FAIL', 'ERROR'].includes(r.status) && r.severity === 'high');
     const hasFail = results.some(r => r.status === 'FAIL' || r.status === 'ERROR');
     const hasUnknown = results.some(r => r.status === 'UNKNOWN');
-    const hasNotTested = results.some(r => r.status === 'NOT_TESTED');
+    const hasNotTested = results.some(r => ['NOT_TESTED', 'SKIPPED'].includes(r.status));
+    if (results.length === 0) return '🔵 **INCOMPLETE**';
 
     if (hasCritical) return '🔴 **CRITICAL**';
     if (hasHigh) return '🔴 **UNHEALTHY**';
@@ -273,9 +274,9 @@ export class GitHubIntegration {
   }
 
   async isResolvedOnMain(owner, repo, checkName, severity) {
-    // In a real implementation, this would run the check against main
-    // For now, return true to allow closing
-    return true;
+    // Recovery verification on main is not implemented. Fail closed: never close
+    // Guardian issues based on an unverified assumption.
+    return false;
   }
 
   async createCheckRun(owner, repo, commitSha, results) {
@@ -313,7 +314,8 @@ export class GitHubIntegration {
     const hasFail = results.some(r => r.status === 'FAIL' || r.status === 'ERROR');
 
     if (hasCritical || hasHigh || hasFail) return 'failure';
-    if (results.some(r => r.status === 'UNKNOWN' || r.status === 'NOT_TESTED')) return 'neutral';
+    if (results.some(r => ['UNKNOWN', 'NOT_TESTED', 'SKIPPED'].includes(r.status))) return 'neutral';
+    if (results.length === 0) return 'neutral';
     return 'success';
   }
 
