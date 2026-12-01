@@ -99,6 +99,7 @@ jobs:
           cd guardian
           npm test
 
+  # Existing OrderDesk findings are report-only; this job audits the app, not Guardian itself.
   guardian-app-scan:
     if: github.event_name == 'pull_request'
     name: Guardian app scan (report-only)
