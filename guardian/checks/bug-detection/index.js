@@ -126,31 +126,36 @@ export default {
 
   async checkBrokenImports(content, file) {
     const issues = [];
-    const importRegex = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s*)['"]([^'"]+)['"]/g;
-    let match;
-    
-    while ((match = importRegex.exec(content)) !== null) {
-      const modulePath = match[1];
-      if (modulePath.startsWith('.')) {
-        const { resolve } = await import('path');
+    const source = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const importPatterns = [
+      /\bimport\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/g,
+      /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
+      /\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g
+    ];
+    const seen = new Set();
+    for (const pattern of importPatterns) {
+      let match;
+      while ((match = pattern.exec(source)) !== null) {
+        const modulePath = match[1];
+        if (!modulePath.startsWith('.') || seen.has(modulePath)) continue;
+        seen.add(modulePath);
+        const { resolve, dirname } = await import('path');
         const { existsSync } = await import('fs');
-        const resolvedPath = resolve(file, '..', modulePath);
-        const jsPath = resolvedPath.endsWith('.js') ? resolvedPath : `${resolvedPath}.js`;
-        
-        if (!existsSync(resolvedPath) && !existsSync(jsPath)) {
+        const resolvedPath = resolve(dirname(file), modulePath);
+        const candidates = [resolvedPath, resolvedPath + '.js', resolvedPath + '.mjs', resolve(resolvedPath, 'index.js')];
+        if (!candidates.some(candidate => existsSync(candidate))) {
           issues.push({
             type: 'broken_import',
-            file, line: content.substring(0, match.index).split('\n').length,
+            file,
+            line: source.substring(0, match.index).split('\n').length,
             severity: 'critical',
             message: `Broken import: ${modulePath}`
           });
         }
       }
     }
-
     return issues;
   },
-
   checkAsyncErrors(content, file) {
     const issues = [];
     const lines = content.split('\n');
