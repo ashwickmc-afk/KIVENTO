@@ -8,6 +8,7 @@ on:
     types: [opened, synchronize, reopened]
   schedule:
     - cron: '0 2 * * *'
+  workflow_dispatch:
 
 jobs:
   guardian-pr:
@@ -54,6 +55,36 @@ jobs:
           cd guardian
           npm audit --audit-level=high
       - name: Run Guardian unit tests
+        run: |
+          cd guardian
+          npm test
+
+  guardian-manual-validation:
+    if: github.event_name == 'workflow_dispatch'
+    name: Guardian Manual Validation (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout selected ref
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install Guardian dependencies
+        run: |
+          cd guardian
+          npm install
+      - name: Dependency audit
+        run: |
+          cd guardian
+          npm audit --audit-level=high
+      - name: Guardian tests
         run: |
           cd guardian
           npm test
