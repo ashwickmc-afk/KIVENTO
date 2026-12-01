@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from '
 import { glob } from 'glob';
 import chalk from 'chalk';
 import esprima from 'esprima';
-import acorn from 'acorn';
+import * as acorn from 'acorn';
 import { parse as parseCSV } from 'csv-parse/sync';
 import Ajv from 'ajv';
 
