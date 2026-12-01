@@ -148,7 +148,18 @@ class Guardian {
     };
     
     const color = statusColor[result.status] || chalk.white;
-    spinner.succeed(color(`${result.name}: ${result.status} (${result.severity})`));
+    const label = color(`${result.name}: ${result.status} (${result.severity})`);
+
+    // The spinner icon must match the check outcome; never show a green check for failures.
+    if (result.status === 'PASS') {
+      spinner.succeed(label);
+    } else if (result.status === 'FAIL' || result.status === 'ERROR') {
+      spinner.fail(label);
+    } else if (result.status === 'UNKNOWN' || result.status === 'NOT_TESTED' || result.status === 'SKIPPED') {
+      spinner.warn(label);
+    } else {
+      spinner.info(label);
+    }
   }
 
   async runSelfValidation(runner) {
