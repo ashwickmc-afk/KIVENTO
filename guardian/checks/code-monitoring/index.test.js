@@ -37,3 +37,33 @@ test('broken reference scanner handles static imports and ignores existing paths
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('diff scanner flags unsafe additions and removed validation guards', () => {
+  const diff = [
+    'diff --git a/apps/local/app.js b/apps/local/app.js',
+    '--- a/apps/local/app.js',
+    '+++ b/apps/local/app.js',
+    '@@ -1,2 +1,2 @@',
+    '-if (Number.isFinite(amount)) { process(amount); }',
+    '+console.log(amount);'
+  ].join('\n');
+  const result = codeMonitoring.analyzeDiff(diff, ['apps/local', 'apps/cloud']);
+  assert.equal(result.changedSourceFiles, 1);
+  assert.ok(result.suspiciousChanges.some(f => f.type === 'suspicious_added_code'));
+  assert.ok(result.regressions.some(f => f.type === 'guard_or_test_removed'));
+});
+
+test('diff scanner ignores Guardian-only changes outside configured app sources', () => {
+  const diff = [
+    'diff --git a/guardian/core/runner.js b/guardian/core/runner.js',
+    '--- a/guardian/core/runner.js',
+    '+++ b/guardian/core/runner.js',
+    '@@ -1 +1 @@',
+    '-console.log(old);',
+    '+eval(newCode);'
+  ].join('\n');
+  const result = codeMonitoring.analyzeDiff(diff, ['apps/local', 'apps/cloud']);
+  assert.equal(result.changedSourceFiles, 0);
+  assert.deepEqual(result.suspiciousChanges, []);
+  assert.deepEqual(result.regressions, []);
+});
