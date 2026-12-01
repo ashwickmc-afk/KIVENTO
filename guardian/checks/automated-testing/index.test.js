@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import automatedTesting from './index.js';
 
 test('false-green scanner detects missing assertions, trivial assertions, and over-mocking', () => {
-  const fixturePath = join(process.cwd(), 'fixtures', 'broken', 'false_green_test.js');
+  const fixtureRoot = existsSync(join(process.cwd(), 'guardian', 'fixtures')) ? join(process.cwd(), 'guardian', 'fixtures') : join(process.cwd(), 'fixtures');
+  const fixturePath = join(fixtureRoot, 'broken', 'false_green_test.js');
   const content = readFileSync(fixturePath, 'utf8');
   const findings = automatedTesting.scanFalseGreenContent(content, fixturePath);
   const types = new Set(findings.map(f => f.type));
