@@ -35,7 +35,7 @@ export class GitHubIntegration {
 
     // Create check run
     if (commitSha) {
-      await this.createCheckRun(owner, repo, commitSha, results);
+      await this.createCheckRun(owner, repo, commitSha, results, config);
     }
   }
 
@@ -279,8 +279,8 @@ export class GitHubIntegration {
     return false;
   }
 
-  async createCheckRun(owner, repo, commitSha, results) {
-    const conclusion = this.getConclusion(results);
+  async createCheckRun(owner, repo, commitSha, results, config) {
+    const conclusion = this.getConclusion(results, config);
     const output = this.formatCheckRunOutput(results);
 
     try {
@@ -308,15 +308,17 @@ export class GitHubIntegration {
     }
   }
 
-  getConclusion(results) {
-    const hasCritical = results.some(r => r.severity === 'critical' && r.status === 'FAIL');
-    const hasHigh = results.some(r => r.severity === 'high' && r.status === 'FAIL');
-    const hasFail = results.some(r => r.status === 'FAIL' || r.status === 'ERROR');
-
-    if (hasCritical || hasHigh || hasFail) return 'failure';
-    // Unverified outcomes must block rather than appear merge-safe.
+  getConclusion(results, config) {
+    // Unverified outcomes always block; confirmed findings use severity policy.
     if (results.some(r => ['UNKNOWN', 'NOT_TESTED', 'SKIPPED'].includes(r.status))) return 'failure';
+    const blocking = results.some(r => {
+      if (!['FAIL', 'ERROR'].includes(r.status)) return false;
+      const policy = config?.severity?.[r.severity];
+      return policy?.block_merge ?? ['critical', 'high'].includes(r.severity);
+    });
+    if (blocking) return 'failure';
     if (results.length === 0) return 'neutral';
+    if (results.some(r => ['FAIL', 'ERROR'].includes(r.status))) return 'neutral';
     return 'success';
   }
 
