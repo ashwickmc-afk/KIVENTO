@@ -35,7 +35,7 @@ class Guardian {
     this.selfValidationIncomplete = false;
     this.startTime = Date.now();
     this.safety = new SafetyRules(this.config.safety);
-    this.state = new StateTracker(this.config.reporting);
+    this.state = new StateTracker(this.config.reporting, PROJECT_ROOT);
     this.reporter = new Reporter(this.config.reporting);
     this.github = this.config.github.enabled ? new GitHubIntegration(this.config.github) : null;
   }
