@@ -13,3 +13,19 @@ test('false-green scanner detects missing assertions, trivial assertions, and ov
   assert.ok(types.has('trivial_assertion'));
   assert.ok(types.has('over_mocked'));
 });
+
+test('false-green discovery ignores node_modules and fixture tests', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'guardian-test-discovery-'));
+  try {
+    mkdirSync(join(root, 'node_modules', 'dep'), { recursive: true });
+    mkdirSync(join(root, 'fixtures', 'broken'), { recursive: true });
+    writeFileSync(join(root, 'app.test.js'), "test('empty', () => {});");
+    writeFileSync(join(root, 'node_modules', 'dep', 'dep.test.js'), "test('empty', () => {});");
+    writeFileSync(join(root, 'fixtures', 'broken', 'fixture.test.js'), "test('empty', () => {});");
+    const findings = await automatedTesting.detectFalsePasses(root, []);
+    assert.equal(findings.length, 1);
+    assert.ok(findings[0].file.endsWith('app.test.js'));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
