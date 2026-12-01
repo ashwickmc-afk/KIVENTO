@@ -32,11 +32,36 @@ export default {
     }
     results.guardianScriptsWork.verified = results.guardianScriptsWork.issues.length === 0;
 
-    // 2. Check if Guardian module tests exist
+    // 2. Execute Guardian module tests (discovery alone is not evidence).
     const testFiles = await this.findGuardianTests(projectRoot);
     results.moduleTests.found = testFiles.length;
-    // Finding tests is not the same as executing them.
-    results.moduleTests.run = false;
+    if (testFiles.length > 0) {
+      const { spawnSync } = await import('child_process');
+      const testRun = spawnSync(process.execPath, ['--test', ...testFiles], {
+        cwd: projectRoot,
+        encoding: 'utf8',
+        timeout: 120000
+      });
+      const testOutput = (testRun.stdout || '') + (testRun.stderr || '');
+      const passMatch = testOutput.match(/(?:ℹ\s*)?pass\s+(\d+)/i);
+      const failMatch = testOutput.match(/(?:ℹ\s*)?fail\s+(\d+)/i);
+      results.moduleTests.passed = Number(passMatch?.[1] || 0);
+      results.moduleTests.failed = Number(failMatch?.[1] || 0);
+      results.moduleTests.run = testRun.status === 0 && !testRun.error;
+      if (!results.moduleTests.run) {
+        issues.push({
+          type: 'guardian_module_tests_failed',
+          file: 'guardian/**/*.test.js', line: 0, severity: 'critical',
+          message: testRun.error?.message || `Guardian module tests failed (exit code ${testRun.status}). ${testOutput.slice(-500)}`
+        });
+      }
+    } else {
+      issues.push({
+        type: 'guardian_module_tests_missing',
+        file: 'guardian/', line: 0, severity: 'high',
+        message: 'No Guardian module tests were found to execute'
+      });
+    }
 
     // 3. Validate report accuracy (compare JSON vs HTML)
     const reportAccuracy = await this.validateReportAccuracy(projectRoot);
@@ -216,13 +241,93 @@ export default {
   },
 
   async testAgainstFixtures(projectRoot, config) {
-    // Fixture files are currently only placeholders. Do not count discovery as passing tests.
-    return {
-      passed: 0,
-      failed: 0,
-      executed: false,
-      reason: 'Fixture files are only enumerated; Guardian does not execute assertions against them yet.'
+    const { readFileSync, existsSync } = await import('fs');
+    const { resolve } = await import('path');
+    const fixtureRoot = resolve(projectRoot, config.self_validation?.fixtures_dir || 'guardian/fixtures');
+    if (!existsSync(fixtureRoot)) {
+      return { passed: 0, failed: 1, executed: false, reason: 'Fixture directory is missing', details: ['Missing fixture root'] };
+    }
+
+    const [financial, data, security, bugDetection, automatedTesting] = await Promise.all([
+      import('../financial-integrity/index.js'),
+      import('../data-integrity/index.js'),
+      import('../security-monitoring/index.js'),
+      import('../bug-detection/index.js'),
+      import('../automated-testing/index.js')
+    ]);
+    const financialCheck = financial.default;
+    const dataCheck = data.default;
+    const securityCheck = security.default;
+    const bugCheck = bugDetection.default;
+    const testCheck = automatedTesting.default;
+
+    const readFixture = (relativePath) => {
+      const file = resolve(fixtureRoot, relativePath);
+      if (!existsSync(file)) throw new Error(`Fixture missing: ${relativePath}`);
+      return { file, content: readFileSync(file, 'utf8') };
     };
+    const scanFinancial = (content, file) => [
+      ...financialCheck.checkInvalidValues(content, file),
+      ...financialCheck.checkPaymentDuplication(content, file),
+      ...financialCheck.checkRounding(content, file),
+      ...financialCheck.checkGSTCalculations(content, file),
+      ...financialCheck.checkOrderTotals(content, file),
+      ...financialCheck.checkProfitCalculations(content, file),
+      ...financialCheck.checkMoneyBook(content, file),
+      ...financialCheck.checkPartialPayments(content, file),
+      ...financialCheck.checkRefunds(content, file),
+      ...financialCheck.checkOrphanedEntries(content, file)
+    ];
+    const scanData = (content, file) => [
+      ...dataCheck.checkDataLoss(content, file),
+      ...dataCheck.checkDuplicateIDs(content, file),
+      ...dataCheck.checkTimestamps(content, file),
+      ...dataCheck.checkCSVHandling(content, file),
+      ...dataCheck.checkBackupRestore(content, file),
+      ...dataCheck.checkMultiTabConflicts(content, file),
+      ...dataCheck.checkStorageFailures(content, file),
+      ...dataCheck.checkSchemaCompatibility(content, file)
+    ];
+    const scanXss = (content, file) => [
+      ...securityCheck.checkXSS(content, file),
+      ...securityCheck.checkUnsafeInnerHTML(content, file),
+      ...securityCheck.checkSecrets(content, file)
+    ];
+
+    const tests = [];
+    const fixtureMap = {
+      financial_calculation_error: { path: 'broken/financial_calculation_error.js', scan: (x) => scanFinancial(x.content, x.file) },
+      data_corruption: { path: 'broken/data_corruption.js', scan: (x) => scanData(x.content, x.file) },
+      xss_vulnerability: { path: 'broken/xss_vulnerability.js', scan: (x) => scanXss(x.content, x.file) },
+      broken_import: { path: 'broken/broken_import.js', scan: (x) => bugCheck.checkBrokenImports(x.content, x.file) },
+      false_green_test: { path: 'broken/false_green_test.js', scan: (x) => testCheck.scanFalseGreenContent(x.content, x.file) }
+    };
+    for (const expected of config.self_validation?.must_detect || Object.keys(fixtureMap)) {
+      const spec = fixtureMap[expected];
+      if (!spec) {
+        tests.push({ name: expected, pass: false, detail: `No detector configured for fixture category ${expected}` });
+        continue;
+      }
+      try {
+        const fixture = readFixture(spec.path);
+        const findings = await spec.scan(fixture);
+        tests.push({ name: expected, pass: findings.length > 0, detail: findings.length ? `Detected ${findings.length} finding(s)` : 'Expected broken fixture was not detected' });
+      } catch (error) {
+        tests.push({ name: expected, pass: false, detail: error.message });
+      }
+    }
+
+    try {
+      const good = readFixture('good/proper_financial.js');
+      const goodFindings = scanFinancial(good.content, good.file);
+      tests.push({ name: 'good/proper_financial', pass: goodFindings.length === 0, detail: goodFindings.length ? `False positives: ${goodFindings.map(i => i.type).join(', ')}` : 'Good financial fixture had no findings' });
+    } catch (error) {
+      tests.push({ name: 'good/proper_financial', pass: false, detail: error.message });
+    }
+
+    const passed = tests.filter(t => t.pass).length;
+    const failed = tests.length - passed;
+    return { passed, failed, executed: true, details: tests.map(t => `${t.pass ? 'PASS' : 'FAIL'} ${t.name}: ${t.detail}`) };
   },
 
   async checkStaleReports(projectRoot) {
