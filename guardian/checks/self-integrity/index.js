@@ -291,7 +291,8 @@ export default {
     const scanXss = (content, file) => [
       ...securityCheck.checkXSS(content, file),
       ...securityCheck.checkUnsafeInnerHTML(content, file),
-      ...securityCheck.checkSecrets(content, file)
+      ...securityCheck.checkSecrets(content, file),
+      ...securityCheck.checkUnsafeStorage(content, file)
     ];
 
     const tests = [];
