@@ -267,6 +267,34 @@ export default {
       }
     }
   },
+  async validateReportAccuracy(projectRoot) {
+    const { existsSync, readFileSync, statSync } = await import('fs');
+    const { resolve } = await import('path');
+    const { glob } = await import('glob');
+    const reportDir = resolve(projectRoot, 'guardian-reports');
+    if (!existsSync(reportDir)) return { verified: false, issues: [] };
+    const files = await glob('*.json', { cwd: reportDir, absolute: true });
+    if (!files.length) return { verified: false, issues: [] };
+    files.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+    const report = JSON.parse(readFileSync(files[0], 'utf8'));
+    const results = Array.isArray(report.results) ? report.results : [];
+    const summary = report.summary || {};
+    const counts = {
+      total_checks: results.length,
+      pass: results.filter(r => r.status === 'PASS').length,
+      fail: results.filter(r => r.status === 'FAIL').length,
+      error: results.filter(r => r.status === 'ERROR').length,
+      unknown: results.filter(r => r.status === 'UNKNOWN').length,
+      not_tested: results.filter(r => r.status === 'NOT_TESTED').length,
+      skipped: results.filter(r => r.status === 'SKIPPED').length
+    };
+    const issues = [];
+    for (const [key, expected] of Object.entries(counts)) {
+      if (Number(summary[key]) !== expected) issues.push({ type: 'report_summary_mismatch', file: files[0], line: 0, severity: 'critical', message: `Report summary ${key}=${summary[key]} but results count ${expected}` });
+    }
+    return { verified: true, issues };
+  },
+
   async checkStaleReports(projectRoot) {
     const issues = [];
     const { glob } = await import('glob');
