@@ -138,7 +138,7 @@ export default {
   checkGSTCalculations(content, file) {
     const issues = [];
     const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
-    if (/\bgst\b/i.test(code) && !/\b(?:CGST|SGST|IGST)\b/i.test(code)) {
+    if (/gst/i.test(code) && !/\b(?:CGST|SGST|IGST)\b/i.test(code)) {
       issues.push({ type: 'gst_incomplete', file, line: 1, severity: 'medium', message: 'GST calculation without CGST/SGST/IGST handling' });
     }
     return issues;
