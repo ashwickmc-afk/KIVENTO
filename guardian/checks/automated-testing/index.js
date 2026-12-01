@@ -329,7 +329,13 @@ export default {
     // Strip comments first so explanatory comments cannot satisfy assertion checks.
     const source = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
     const falsePasses = [];
-    const testBlocks = source.match(/(?:test|it)\s*\(\s*[^,]+,\s*(?:async\s*)?(?:\([^)]*\)\s*=>|function\s*\([^)]*\))\s*\{[\s\S]*?\}\s*\)/g) || [];
+    const testStarts = [...source.matchAll(/(?:test|it)\s*\(\s*[^,]+,\s*(?:async\s*)?(?:\([^)]*\)\s*=>|function\s*\([^)]*\))\s*\{/g)];
+    const testBlocks = testStarts.map((match, index) => {
+      const start = match.index;
+      const end = source.indexOf('});', start);
+      const nextStart = testStarts[index + 1]?.index ?? source.length;
+      return source.slice(start, end >= start && end < nextStart ? end : nextStart);
+    });
     for (const block of testBlocks) {
       if (!/expect\(|assert\(|should\(/.test(block)) {
         falsePasses.push({ file, type: 'no_assertions', message: 'Test block without any assertions' });
