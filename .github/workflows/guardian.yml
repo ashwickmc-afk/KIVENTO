@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Gate Guardian code and fixtures; OrderDesk scan runs separately as report-only.
   guardian-pr:
     if: github.event_name == 'pull_request'
     name: Guardian PR (read-only)
