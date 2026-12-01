@@ -37,3 +37,24 @@ test('self-validation executes fixture detection and verifies good fixture', asy
   assert.equal(result.failed, 0, result.details.join('\n'));
   assert.equal(result.passed, 6);
 });
+
+test('self-integrity syntax checker accepts modern JavaScript', async () => {
+  assert.deepEqual(await selfIntegrity.checkSyntax('const value = input?.name ?? "default";', 'modern.js'), []);
+});
+
+test('Guardian file discovery ignores dependency and fixture directories', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'guardian-discovery-'));
+  try {
+    mkdirSync(join(root, 'guardian', 'core'), { recursive: true });
+    mkdirSync(join(root, 'guardian', 'node_modules', 'dep'), { recursive: true });
+    mkdirSync(join(root, 'guardian', 'fixtures', 'broken'), { recursive: true });
+    writeFileSync(join(root, 'guardian', 'core', 'safe.js'), 'export const safe = true;');
+    writeFileSync(join(root, 'guardian', 'node_modules', 'dep', 'index.js'), 'module.exports = {};');
+    writeFileSync(join(root, 'guardian', 'fixtures', 'broken', 'fixture.js'), 'const broken = ;');
+    const files = await selfIntegrity.findGuardianFiles(root);
+    assert.equal(files.length, 1);
+    assert.ok(files[0].endsWith('safe.js'));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
