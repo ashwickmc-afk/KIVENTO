@@ -52,6 +52,7 @@ const {chromium}=require('playwright');
   await page.locator('#productPrice').fill('200');
   await page.locator('#productForm button[type="submit"]').click();
   await page.locator('#productsModal button[data-close]').last().click();
+  await page.locator('.nav button[data-page="orders"]').click();
   popupPromise=page.waitForEvent('popup');
   await page.locator('#orderRows [data-act="invoice"]').first().click();
   invoice=await popupPromise;
