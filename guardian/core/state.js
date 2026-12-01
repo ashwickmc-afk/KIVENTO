@@ -73,19 +73,24 @@ export class StateTracker {
     return this.history.runs[1] || null; // [0] is current, [1] is previous
   }
 
-  getTrends(currentResults, config) {
+  getTrends(currentResults, currentSummary) {
     const previous = this.getPreviousRun();
-    if (!previous) return null;
+    if (!previous) return {
+      previous_run: null,
+      health_trend: 'unknown',
+      new_failures: [],
+      resolved_failures: [],
+      recurring_failures: []
+    };
 
     const currentFailures = new Set(
       currentResults
-        .filter(r => r.status === 'FAIL' || r.status === 'ERROR')
+        .filter(r => ['FAIL', 'ERROR'].includes(r.status))
         .map(r => `${r.name}-${r.severity}`)
     );
-
     const previousFailures = new Set(
       previous.results
-        .filter(r => r.status === 'FAIL' || r.status === 'ERROR')
+        .filter(r => ['FAIL', 'ERROR'].includes(r.status))
         .map(r => `${r.name}-${r.severity}`)
     );
 
@@ -93,11 +98,10 @@ export class StateTracker {
     const resolvedFailures = [...previousFailures].filter(f => !currentFailures.has(f));
     const recurringFailures = [...currentFailures].filter(f => previousFailures.has(f));
 
-    let healthTrend = 'stable';
     const healthOrder = { HEALTHY: 5, INCOMPLETE: 4, UNCERTAIN: 3, DEGRADED: 2, UNHEALTHY: 1, CRITICAL: 0 };
-    const currentHealth = healthOrder[currentResults.health] || 0;
-    const previousHealth = healthOrder[previous.health] || 0;
-    
+    const currentHealth = healthOrder[currentSummary.overall_health] ?? -1;
+    const previousHealth = healthOrder[previous.health] ?? -1;
+    let healthTrend = 'stable';
     if (currentHealth > previousHealth) healthTrend = 'improving';
     else if (currentHealth < previousHealth) healthTrend = 'degrading';
 
@@ -108,11 +112,11 @@ export class StateTracker {
       resolved_failures: resolvedFailures,
       recurring_failures: recurringFailures,
       stats_delta: {
-        pass: currentResults.stats.pass - previous.stats.pass,
-        fail: currentResults.stats.fail - previous.stats.fail,
-        unknown: currentResults.stats.unknown - previous.stats.unknown,
-        critical: currentResults.stats.critical - previous.stats.critical,
-        high: currentResults.stats.high - previous.stats.high
+        pass: (currentSummary.pass || 0) - (previous.stats.pass || 0),
+        fail: (currentSummary.fail || 0) - (previous.stats.fail || 0),
+        unknown: (currentSummary.unknown || 0) - (previous.stats.unknown || 0),
+        critical: (currentSummary.critical || 0) - (previous.stats.critical || 0),
+        high: (currentSummary.high || 0) - (previous.stats.high || 0)
       }
     };
   }
