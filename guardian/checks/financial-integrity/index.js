@@ -197,9 +197,10 @@ export default {
     const issues = [];
     const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
     const lines = code.split('\n');
+    const refundAccounting = /negative|reverse|subtract|originalPaymentId|amount\s*:\s*-\s*(?:refundAmount|amount)/i.test(code);
     lines.forEach((line, index) => {
-      if (/refund|Refund/i.test(line) && !/negative|reverse|subtract/i.test(code)) {
-        issues.push({ type: 'refund_risk', file, line: index + 1, severity: 'medium', message: 'Refund handling without reverse/subtract logic' });
+      if (/refund|Refund/i.test(line) && !refundAccounting) {
+        issues.push({ type: 'refund_risk', file, line: index + 1, severity: 'medium', message: 'Refund handling without reverse/subtract accounting' });
       }
     });
     return issues;
