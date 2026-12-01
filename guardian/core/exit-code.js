@@ -3,7 +3,7 @@
  * Unknown/unverified results always fail closed.
  */
 export function getGuardianExitCode(results, config, selfValidationIncomplete = false) {
-  if (selfValidationIncomplete) return 1;
+  if (selfValidationIncomplete || results.length === 0) return 1;
   if (results.some(r => ['UNKNOWN', 'NOT_TESTED', 'SKIPPED'].includes(r.status))) return 1;
   let exitCode = 0;
   for (const result of results) {
