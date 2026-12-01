@@ -40,6 +40,12 @@ export class SafetyRules {
    * Modifies the result to ensure it never lies.
    */
   enforceResult(result) {
+    const allowedStatuses = ['PASS', 'FAIL', 'UNKNOWN', 'NOT_TESTED', 'ERROR', 'SKIPPED'];
+    if (!allowedStatuses.includes(result.status)) {
+      this.recordViolation(result, 'valid_result_status', `Invalid status ${result.status}; changing to ERROR`);
+      result.status = 'ERROR';
+      result.severity = 'critical';
+    }
     // Rule: No false PASS when check errors
     if (this.config.no_false_pass_on_error) {
       if (result.status === 'PASS' && result.error) {
@@ -89,6 +95,8 @@ export class SafetyRules {
       result.evidence = result.evidence?.map(e => this.sanitizeSecrets(e)) || [];
       result.message = this.sanitizeSecrets(result.message || '');
       result.remediation = this.sanitizeSecrets(result.remediation || '');
+      if (result.stack) result.stack = this.sanitizeSecrets(result.stack);
+      if (result.error) result.error = this.sanitizeSecrets(result.error);
     }
 
     // Ensure required fields exist
