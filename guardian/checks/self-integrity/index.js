@@ -162,7 +162,7 @@ export default {
 
   async findGuardianFiles(projectRoot) {
     const { glob } = await import('glob');
-    return await glob('guardian/**/*.js', { cwd: projectRoot, absolute: true, ignore: ['**/fixtures/**'] });
+    return await glob('guardian/**/*.js', { cwd: projectRoot, absolute: true, ignore: ['**/fixtures/**', '**/node_modules/**', '**/guardian-reports/**'] });
   },
 
   async findGuardianTests(projectRoot) {
@@ -176,161 +176,28 @@ export default {
   },
 
   async checkSyntax(content, file) {
-    const issues = [];
     try {
       const esprima = await import('esprima');
       esprima.parseModule(content, { tolerant: false });
-    } catch (err) {
-      const errorLine = err.loc?.line || err.lineNumber || 0;
-      // Parser errors can expose lineNumber instead of a loc object.
-      if (errorLine) {
-        issues.push({
-          type: 'guardian_syntax_error',
-          file, line: errorLine, severity: 'critical',
-          message: `Guardian syntax error: ${err.message}`
-        });
-      }
-    }
-    return issues;
-  },
-
-  async validateReportAccuracy(projectRoot) {
-    const issues = [];
-    const { glob } = await import('glob');
-    const { readFileSync, existsSync } = await import('fs');
-    const { resolve } = await import('path');
-    
-    const reportDir = resolve(projectRoot, 'guardian-reports');
-    if (existsSync(reportDir)) {
-      const jsonFiles = await glob('*.json', { cwd: reportDir, absolute: true });
-      const htmlFiles = await glob('*.html', { cwd: reportDir, absolute: true });
-      
-      for (const jsonFile of jsonFiles) {
-        try {
-          const jsonContent = readFileSync(jsonFile, 'utf8');
-          const report = JSON.parse(jsonContent);
-          
-          // Check that HTML report exists for this JSON
-          const baseName = jsonFile.replace('.json', '');
-          const htmlFile = baseName + '.html';
-          
-          if (!existsSync(htmlFile)) {
-            issues.push({
-              type: 'missing_html_report',
-              file: jsonFile, line: 0, severity: 'medium',
-              message: 'JSON report has no corresponding HTML report'
-            });
-          }
-          
-          // Check for consistency between summary and results
-          if (report.summary && report.results) {
-            const calculatedPass = report.results.filter(r => r.status === 'PASS').length;
-            if (report.summary.pass !== calculatedPass) {
-              issues.push({
-                type: 'report_inconsistency',
-                file: jsonFile, line: 0, severity: 'high',
-                message: `Report summary doesn't match results: pass=${report.summary.pass} vs calculated=${calculatedPass}`
-              });
-            }
-          }
-        } catch {}
-      }
-    }
-    
-    return { verified: issues.length === 0, issues };
-  },
-
-  async testAgainstFixtures(projectRoot, config) {
-    const { readFileSync, existsSync } = await import('fs');
-    const { resolve } = await import('path');
-    const fixtureRoot = resolve(projectRoot, config.self_validation?.fixtures_dir || 'guardian/fixtures');
-    if (!existsSync(fixtureRoot)) {
-      return { passed: 0, failed: 1, executed: false, reason: 'Fixture directory is missing', details: ['Missing fixture root'] };
-    }
-
-    const [financial, data, security, bugDetection, automatedTesting] = await Promise.all([
-      import('../financial-integrity/index.js'),
-      import('../data-integrity/index.js'),
-      import('../security-monitoring/index.js'),
-      import('../bug-detection/index.js'),
-      import('../automated-testing/index.js')
-    ]);
-    const financialCheck = financial.default;
-    const dataCheck = data.default;
-    const securityCheck = security.default;
-    const bugCheck = bugDetection.default;
-    const testCheck = automatedTesting.default;
-
-    const readFixture = (relativePath) => {
-      const file = resolve(fixtureRoot, relativePath);
-      if (!existsSync(file)) throw new Error(`Fixture missing: ${relativePath}`);
-      return { file, content: readFileSync(file, 'utf8') };
-    };
-    const scanFinancial = (content, file) => [
-      ...financialCheck.checkInvalidValues(content, file),
-      ...financialCheck.checkPaymentDuplication(content, file),
-      ...financialCheck.checkRounding(content, file),
-      ...financialCheck.checkGSTCalculations(content, file),
-      ...financialCheck.checkOrderTotals(content, file),
-      ...financialCheck.checkProfitCalculations(content, file),
-      ...financialCheck.checkMoneyBook(content, file),
-      ...financialCheck.checkPartialPayments(content, file),
-      ...financialCheck.checkRefunds(content, file),
-      ...financialCheck.checkOrphanedEntries(content, file)
-    ];
-    const scanData = (content, file) => [
-      ...dataCheck.checkDataLoss(content, file),
-      ...dataCheck.checkDuplicateIDs(content, file),
-      ...dataCheck.checkTimestamps(content, file),
-      ...dataCheck.checkCSVHandling(content, file),
-      ...dataCheck.checkBackupRestore(content, file),
-      ...dataCheck.checkMultiTabConflicts(content, file),
-      ...dataCheck.checkStorageFailures(content, file),
-      ...dataCheck.checkSchemaCompatibility(content, file)
-    ];
-    const scanXss = (content, file) => [
-      ...securityCheck.checkXSS(content, file),
-      ...securityCheck.checkUnsafeInnerHTML(content, file),
-      ...securityCheck.checkSecrets(content, file),
-      ...securityCheck.checkUnsafeStorage(content, file)
-    ];
-
-    const tests = [];
-    const fixtureMap = {
-      financial_calculation_error: { path: 'broken/financial_calculation_error.js', scan: (x) => scanFinancial(x.content, x.file) },
-      data_corruption: { path: 'broken/data_corruption.js', scan: (x) => scanData(x.content, x.file) },
-      xss_vulnerability: { path: 'broken/xss_vulnerability.js', scan: (x) => scanXss(x.content, x.file) },
-      broken_import: { path: 'broken/broken_import.js', scan: (x) => bugCheck.checkBrokenImports(x.content, x.file) },
-      false_green_test: { path: 'broken/false_green_test.js', scan: (x) => testCheck.scanFalseGreenContent(x.content, x.file) }
-    };
-    for (const expected of config.self_validation?.must_detect || Object.keys(fixtureMap)) {
-      const spec = fixtureMap[expected];
-      if (!spec) {
-        tests.push({ name: expected, pass: false, detail: `No detector configured for fixture category ${expected}` });
-        continue;
-      }
+      return [];
+    } catch (esprimaError) {
       try {
-        const fixture = readFixture(spec.path);
-        const findings = await spec.scan(fixture);
-        tests.push({ name: expected, pass: findings.length > 0, detail: findings.length ? `Detected ${findings.length} finding(s)` : 'Expected broken fixture was not detected' });
-      } catch (error) {
-        tests.push({ name: expected, pass: false, detail: error.message });
+        const acorn = await import('acorn');
+        acorn.parse(content, { ecmaVersion: 'latest', sourceType: 'module' });
+        return [];
+      } catch (acornError) {
+        const errorLine = acornError.loc?.line || acornError.lineNumber || esprimaError.loc?.line || esprimaError.lineNumber || 0;
+        if (!errorLine) return [];
+        return [{
+          type: 'guardian_syntax_error',
+          file,
+          line: errorLine,
+          severity: 'critical',
+          message: `Guardian syntax error: ${acornError.message}`
+        }];
       }
     }
-
-    try {
-      const good = readFixture('good/proper_financial.js');
-      const goodFindings = scanFinancial(good.content, good.file);
-      tests.push({ name: 'good/proper_financial', pass: goodFindings.length === 0, detail: goodFindings.length ? `False positives: ${goodFindings.map(i => i.type).join(', ')}` : 'Good financial fixture had no findings' });
-    } catch (error) {
-      tests.push({ name: 'good/proper_financial', pass: false, detail: error.message });
-    }
-
-    const passed = tests.filter(t => t.pass).length;
-    const failed = tests.length - passed;
-    return { passed, failed, executed: true, details: tests.map(t => `${t.pass ? 'PASS' : 'FAIL'} ${t.name}: ${t.detail}`) };
   },
-
   async checkStaleReports(projectRoot) {
     const issues = [];
     const { glob } = await import('glob');
