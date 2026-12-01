@@ -2,80 +2,80 @@ name: Guardian CI/CD Pipeline
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
   schedule:
     - cron: '0 2 * * *'
-  workflow_dispatch:
-    inputs:
-      tier:
-        description: 'Guardian tier to run'
-        required: true
-        default: 'all'
-        type: choice
-        options:
-          - all
-          - p0
-          - p1
-          - p2
-          - p3
-          - validate
-
-permissions:
-  contents: read
-  issues: write
-  pull-requests: write
-
-env:
-  GUARDIAN_GITHUB_TOKEN: ${{ secrets.GUARDIAN_GITHUB_TOKEN }}
 
 jobs:
-  guardian:
-    name: Guardian (${{ github.event.inputs.tier || 'all' }})
+  guardian-pr:
+    if: github.event_name == 'pull_request'
+    name: Guardian PR (read-only)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repository
+      - name: Checkout pull request
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
       - name: Install Guardian dependencies
         run: |
           cd guardian
           npm install
-
-      - name: Run Guardian
-        id: guardian
+      - name: Run Guardian CI checks (no GitHub write token)
         run: |
           cd guardian
-          if [ "${{ github.event.inputs.tier }}" = "validate" ]; then
-            npm run guardian:validate
-          elif [ "${{ github.event.inputs.tier }}" = "p0" ]; then
-            npm run guardian:p0
-          elif [ "${{ github.event.inputs.tier }}" = "p1" ]; then
-            npm run guardian:p1
-          elif [ "${{ github.event.inputs.tier }}" = "p2" ]; then
-            npm run guardian:p2
-          elif [ "${{ github.event.inputs.tier }}" = "p3" ]; then
-            npm run guardian:p3
-          else
-            npm run guardian:ci
-          fi
+          npm run guardian:ci
         env:
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_REF: ${{ github.event.pull_request.head.ref }}
+          GITHUB_EVENT_NAME: pull_request
+          GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
+      - name: Run Self-Validation
+        run: |
+          cd guardian
+          npm run guardian:validate
+
+  guardian-trusted:
+    if: github.event_name == 'push' || github.event_name == 'schedule'
+    name: Guardian (trusted main)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout trusted main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Guardian dependencies
+        run: |
+          cd guardian
+          npm install
+      - name: Run Guardian
+        run: |
+          cd guardian
+          npm run guardian:ci
+        env:
+          GUARDIAN_GITHUB_TOKEN: ${{ secrets.GUARDIAN_GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GUARDIAN_GITHUB_TOKEN }}
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_REF: ${{ github.ref }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_PR_NUMBER: ${{ github.event.number }}
-
       - name: Upload Guardian Reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -83,7 +83,6 @@ jobs:
           name: guardian-reports
           path: guardian/guardian-reports/
           retention-days: 30
-
       - name: Upload Guardian HTML Report
         if: always()
         uses: actions/upload-artifact@v4
@@ -91,115 +90,6 @@ jobs:
           name: guardian-report-html
           path: guardian/guardian-reports/guardian-report.html
           retention-days: 30
-
-      - name: Comment on PR
-        if: github.event_name == 'pull_request' && always()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const path = require('path');
-
-            const reportPath = path.join(process.cwd(), 'guardian', 'guardian-reports', 'guardian-report.json');
-            if (!fs.existsSync(reportPath)) {
-              console.log('No report found');
-              return;
-            }
-
-            const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-            const { summary, results } = report;
-
-            let body = '## 🛡️ Guardian Report\n\n';
-            body += `**Overall:** ${summary.overall_health}\n\n`;
-
-            const failures = results.filter(r => r.status === 'FAIL' || r.status === 'ERROR');
-            const unknowns = results.filter(r => r.status === 'UNKNOWN');
-            const notTested = results.filter(r => r.status === 'NOT_TESTED');
-            const passes = results.filter(r => r.status === 'PASS');
-
-            if (failures.length > 0) {
-              body += `### ❌ Failures (${failures.length})\n\n`;
-              body += '| Check | Severity | Message |\n|-------|----------|---------|\n';
-              for (const f of failures.slice(0, 10)) {
-                body += `| \`${f.name}\` | ${f.severity} | ${String(f.message).replace(/\|/g, '\\|').slice(0, 80)} |\n`;
-              }
-              if (failures.length > 10) body += `| ... and ${failures.length - 10} more | | |\n`;
-              body += '\n';
-            }
-
-            if (unknowns.length > 0) {
-              body += `### ⚠️ Unknown - Could Not Verify (${unknowns.length})\n\n`;
-              body += '*UNKNOWN ≠ PASS. These checks could not complete verification.*\n\n';
-              body += '| Check | Severity | Message |\n|-------|----------|---------|\n';
-              for (const u of unknowns.slice(0, 10)) {
-                body += `| \`${u.name}\` | ${u.severity} | ${String(u.message).replace(/\|/g, '\\|').slice(0, 80)} |\n`;
-              }
-              body += '\n';
-            }
-
-            if (notTested.length > 0) {
-              body += `### 🔵 Not Tested (${notTested.length})\n\n`;
-              body += '*NOT TESTED ≠ PASS. These areas lack test coverage.*\n\n';
-            }
-
-            body += `### ✅ Passed (${passes.length})\n\n`;
-            body += '<details><summary>Show passed checks</summary>\n\n';
-            body += '| Check | Severity |\n|-------|----------|\n';
-            for (const p of passes.slice(0, 20)) {
-              body += `| \`${p.name}\` | ${p.severity} |\n`;
-            }
-            body += '\n</details>\n';
-
-            body += '\n---\n';
-            body += '*Guardian: Never lies about the health of OrderDesk.*\n';
-            body += `*Report: ${new Date().toISOString()}*`;
-
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number
-            });
-
-            const existing = comments.find(c =>
-              c.body.includes('Guardian Report') &&
-              c.user.type === 'Bot'
-            );
-
-            if (existing) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existing.id,
-                body
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.issue.number,
-                body
-              });
-            }
-
-  guardian-self-validation:
-    name: Guardian Self-Validation
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Guardian dependencies
-        run: |
-          cd guardian
-          npm install
-
       - name: Run Self-Validation
         run: |
           cd guardian
