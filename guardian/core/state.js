@@ -4,12 +4,12 @@
  */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { resolve, join } from 'path';
+import { resolve, join, dirname } from 'path';
 
 export class StateTracker {
-  constructor(config) {
+  constructor(config, projectRoot = process.cwd()) {
     this.config = config;
-    this.historyFile = join(process.cwd(), config.output_dir || 'guardian-reports', 'history.json');
+    this.historyFile = join(resolve(projectRoot, config.output_dir || 'guardian-reports'), 'history.json');
     this.history = this.loadHistory();
   }
 
@@ -25,7 +25,7 @@ export class StateTracker {
   }
 
   saveHistory() {
-    const dir = join(this.historyFile, '..');
+    const dir = dirname(this.historyFile);
     if (!existsSync(dir)) {
       mkdirSync(dir, { recursive: true });
     }
