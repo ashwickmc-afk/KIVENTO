@@ -25,7 +25,8 @@ test('fixture discovery is not counted as executed validation', async () => {
 });
 
 test('self-validation executes fixture detection and verifies good fixture', async () => {
-  const root = process.cwd();
+  const { resolve } = await import('path');
+  const root = resolve(process.cwd(), '..');
   const result = await selfIntegrity.testAgainstFixtures(root, {
     self_validation: {
       fixtures_dir: 'guardian/fixtures',
