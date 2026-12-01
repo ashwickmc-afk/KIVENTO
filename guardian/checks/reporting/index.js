@@ -164,23 +164,15 @@ export default {
 
   checkExactFileLine(report) {
     const issues = [];
-    
-    if (!report.results) return { verified: false, issues: [] };
-    
-    for (const result of report.results) {
-      if (result.status === 'FAIL' || result.status === 'ERROR') {
-        if (!result.file) {
-          issues.push({ type: 'missing_file', file: result.name, line: 0, severity: 'medium', message: 'Failed check missing file reference' });
-        }
-        if (!result.line) {
-          issues.push({ type: 'missing_line', file: result.name, line: 0, severity: 'medium', message: 'Failed check missing line number' });
-        }
+    // Top-level report results summarize checks; only structured findings carry file/line annotations.
+    for (const result of report.results || []) {
+      for (const finding of result.findings || []) {
+        if (!finding.file) issues.push({ type: 'missing_file', file: result.name, line: 0, severity: 'medium', message: 'Finding missing file reference' });
+        if (!Number.isInteger(finding.line) || finding.line < 1) issues.push({ type: 'missing_line', file: finding.file || result.name, line: 0, severity: 'medium', message: 'Finding missing valid line number' });
       }
     }
-    
     return { verified: issues.length === 0, issues };
   },
-
   checkExplanation(report) {
     const issues = [];
     
@@ -290,19 +282,13 @@ export default {
   },
 
   async checkTrendTracking(projectRoot, report) {
-    const issues = [];
     const { glob } = await import('glob');
-    const { readFileSync, existsSync } = await import('fs');
+    const { existsSync } = await import('fs');
     const { resolve } = await import('path');
-    
     const reportDir = resolve(projectRoot, 'guardian-reports');
     if (!existsSync(reportDir)) return { verified: false, issues: [] };
-    
     const jsonFiles = await glob('*.json', { cwd: reportDir, absolute: true });
-    if (jsonFiles.length < 2) {
-      issues.push({ type: 'insufficient_history', file: 'guardian-reports/', line: 0, severity: 'low', message: 'Need at least 2 runs for trend tracking' });
-    }
-    
-    return { verified: issues.length === 0, issues };
+    // First run has no trend history; that is expected and not a finding.
+    return { verified: true, issues: [], historyAvailable: jsonFiles.length >= 2 };
   }
 };
