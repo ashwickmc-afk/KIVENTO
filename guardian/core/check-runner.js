@@ -117,11 +117,12 @@ export class CheckRunner {
     if (!content) return null;
     
     try {
-      return esprima.parseModule(content, { 
-        loc: true, 
+      const ast = esprima.parseModule(content, {
+        loc: true,
         range: true,
-        tolerant: true
+        tolerant: false
       });
+      return ast;
     } catch (err) {
       // Try acorn as fallback
       try {
