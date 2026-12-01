@@ -237,33 +237,36 @@ export default {
     return false;
   },
 
-  async checkSourceBuildMismatch(projectRoot) {
+  async checkSourceBuildMismatch(projectRoot, config) {
     const issues = [];
-    // This would compare actual source content with build output
-    // For now, just check if build exists when source exists
-    const { glob } = await import('glob');
-    const { existsSync } = await import('fs');
+    const { existsSync, readFileSync } = await import('fs');
     const { resolve } = await import('path');
-    
-    const sourceDirs = ['apps/local', 'apps/cloud'];
+    const sourceDirs = config.repository.source_dirs || ['apps/local', 'apps/cloud'];
+    const buildDirs = config.repository.build_dirs || ['dist', 'build'];
     for (const srcDir of sourceDirs) {
       const fullSrc = resolve(projectRoot, srcDir);
-      if (existsSync(fullSrc)) {
-        const buildDir = srcDir.replace('apps/', '') + '/dist';
-        const fullBuild = resolve(projectRoot, buildDir);
-        if (!existsSync(fullBuild)) {
-          issues.push({
-            type: 'missing_build_for_source',
-            file: srcDir, line: 0, severity: 'medium',
-            message: `Source directory ${srcDir} has no corresponding build output`
-          });
-        }
+      if (!existsSync(fullSrc)) continue;
+      const packagePath = resolve(fullSrc, 'package.json');
+      let hasBuildScript = false;
+      if (existsSync(packagePath)) {
+        try {
+          const pkg = JSON.parse(readFileSync(packagePath, 'utf8'));
+          hasBuildScript = Boolean(pkg.scripts?.build);
+        } catch {}
+      }
+      // Standalone/static source directories need no generated build output.
+      if (!hasBuildScript) continue;
+      const outputs = buildDirs.map(dir => resolve(fullSrc, dir));
+      if (!outputs.some(path => existsSync(path))) {
+        issues.push({
+          type: 'missing_build_for_source',
+          file: srcDir, line: 0, severity: 'medium',
+          message: `Build script exists in ${srcDir}, but no configured build output was found`
+        });
       }
     }
-    
     return issues;
   },
-
   async checkBuildFailures(projectRoot) {
     const issues = [];
     const { glob } = await import('glob');
@@ -304,7 +307,7 @@ export default {
     const { readFileSync } = await import('fs');
     
     // Check build scripts for destructive operations
-    const packageFiles = await glob('**/package.json', { cwd: projectRoot, absolute: true });
+    const packageFiles = await glob('**/package.json', { cwd: projectRoot, absolute: true, ignore: ['**/node_modules/**', '**/fixtures/**', '**/archive/**', '**/guardian-reports/**'] });
     
     for (const file of packageFiles) {
       try {
