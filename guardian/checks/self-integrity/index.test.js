@@ -23,3 +23,16 @@ test('fixture discovery is not counted as executed validation', async () => {
   assert.equal(result.executed, false);
   assert.ok(result.reason);
 });
+
+test('self-validation executes fixture detection and verifies good fixture', async () => {
+  const root = process.cwd();
+  const result = await selfIntegrity.testAgainstFixtures(root, {
+    self_validation: {
+      fixtures_dir: 'guardian/fixtures',
+      must_detect: ['financial_calculation_error', 'data_corruption', 'xss_vulnerability', 'broken_import', 'false_green_test']
+    }
+  });
+  assert.equal(result.executed, true);
+  assert.equal(result.failed, 0, result.details.join('\n'));
+  assert.equal(result.passed, 6);
+});
