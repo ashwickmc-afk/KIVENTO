@@ -113,8 +113,9 @@ export default {
       
       // Check for division without zero check
       if (/\//.test(line) && !line.includes('if') && !line.includes('?')) {
-        // Heuristic: division that might be by zero
-        if (/\w+\s*\/\s*\w+/.test(line) && !/\*\s*0|\/\s*1\b/.test(line)) {
+        // Division by a positive numeric literal cannot divide by zero.
+        const variableDenominator = /\w+\s*\/\s*(?!\d+(?:\.\d+)?\b)\w+/.test(line);
+        if (variableDenominator && !/\*\s*0|\/\s*1\b/.test(line)) {
           // Only flag if it's a calculation, not a comment
           if (!line.trim().startsWith('//')) {
             issues.push({
