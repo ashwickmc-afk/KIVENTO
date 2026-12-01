@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CheckRunner } from './check-runner.js';
@@ -26,6 +26,23 @@ test('parseJS rejects malformed JavaScript instead of returning a tolerant AST',
     const runner = new CheckRunner({}, root, {});
     await runner.moduleLoadPromise;
     assert.equal(runner.parseJS(file), null);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('check module directory names normalize hyphens to config underscores', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'guardian-module-map-'));
+  try {
+    const checkDir = join(root, 'guardian', 'checks', 'financial-integrity');
+    const config = { checks: { financial_integrity: { enabled: true } } };
+    const safety = { enforceResult(result) { return result; } };
+    mkdirSync(checkDir, { recursive: true });
+    writeFileSync(join(checkDir, 'index.js'), `export default { async run() { return { name: 'financial_integrity', status: 'PASS', severity: 'low', message: 'test module ran', evidence: ['executed'], remediation: 'none', confirmed: true, heuristic: false }; } };`);
+    const runner = new CheckRunner(config, root, safety);
+    const result = await runner.runCheck('financial_integrity');
+    assert.equal(result.status, 'PASS');
+    assert.equal(result.message, 'test module ran');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
