@@ -8,7 +8,7 @@ export class Reporter {
     this.config = config;
   }
 
-  generate(results, config, startTime) {
+  generate(results, config, startTime, safetyViolations = []) {
     const duration = Date.now() - startTime;
     const durationSec = (duration / 1000).toFixed(1);
 
@@ -40,7 +40,7 @@ export class Reporter {
       by_tier: byTier,
       results: results.map(r => this.formatResult(r)),
       trends,
-      safety_violations: [] // Will be populated by safety module
+      safety_violations: safetyViolations
     };
   }
 
