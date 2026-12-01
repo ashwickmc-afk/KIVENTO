@@ -126,7 +126,7 @@ export default {
 
   async checkBrokenImports(content, file) {
     const issues = [];
-    const importRegex = /(?:require|import)\s*\(?['"]([^'"]+)['"]\)?/g;
+    const importRegex = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s*)['"]([^'"]+)['"]/g;
     let match;
     
     while ((match = importRegex.exec(content)) !== null) {
