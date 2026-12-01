@@ -5,6 +5,7 @@
 
 import { Octokit } from 'octokit';
 import chalk from 'chalk';
+import { relative, isAbsolute } from 'path';
 
 export class GitHubIntegration {
   constructor(config) {
@@ -341,7 +342,7 @@ export class GitHubIntegration {
       text += '\n';
     }
     const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
-    const { relative, isAbsolute } = require('path');
+
     const annotations = [];
     const findings = failures.flatMap(result => result.findings?.length ? result.findings : [result]);
     for (const finding of findings) {
