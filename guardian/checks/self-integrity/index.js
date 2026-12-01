@@ -305,6 +305,7 @@ export default {
     const issues = [];
     // Check that runner.js has proper exit codes
     const { resolve } = await import('path');
+    const { resolve } = await import('path');
     const runnerFile = resolve(projectRoot, 'guardian/core/runner.js');
     const { readFileSync, existsSync } = await import('fs');
     
