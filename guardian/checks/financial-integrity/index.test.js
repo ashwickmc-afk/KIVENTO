@@ -30,3 +30,8 @@ test('financial scanner does not flag good financial fixture', () => {
   const content = readFileSync(file, 'utf8');
   assert.deepEqual(scanFinancialFixture(content, file), []);
 });
+
+test('GST scanner ignores unrelated service-worker code', () => {
+  const unrelated = "self.addEventListener('install', event => event.waitUntil(cache.addAll([])));";
+  assert.deepEqual(financialIntegrity.checkGSTCalculations(unrelated, 'service-worker.js'), []);
+});
