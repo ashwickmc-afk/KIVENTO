@@ -204,7 +204,7 @@ export default {
 
   async checkStaleBuild(projectRoot) {
     const { glob } = await import('glob');
-    const { statSync } = await import('fs');
+    const { statSync, existsSync } = await import('fs');
     const { resolve } = await import('path');
     
     // Compare source file timestamps with build file timestamps
