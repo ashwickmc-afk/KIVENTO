@@ -156,10 +156,12 @@ export default {
       const esprima = await import('esprima');
       esprima.parseModule(content, { tolerant: false });
     } catch (err) {
-      if (err.loc) {
+      const errorLine = err.loc?.line || err.lineNumber || 0;
+      // Parser errors can expose lineNumber instead of a loc object.
+      if (errorLine) {
         issues.push({
           type: 'guardian_syntax_error',
-          file, line: err.loc.line, severity: 'critical',
+          file, line: errorLine, severity: 'critical',
           message: `Guardian syntax error: ${err.message}`
         });
       }
