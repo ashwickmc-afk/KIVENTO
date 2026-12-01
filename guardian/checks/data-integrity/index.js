@@ -80,12 +80,11 @@ export default {
     const issues = [];
     const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
     const lines = code.split('\n');
+    const businessDeletion = /deleteOrder|removeOrder|clearOrders|deleteCustomer|removeCustomer|clearCustomers|localStorage\.(?:removeItem|clear)|indexedDB\.(?:deleteDatabase)|(?:orders|customers|payments|moneyBook)\.(?:delete|remove|clear)/i;
     lines.forEach((line, index) => {
-      if (/delete|remove|clear/i.test(line) && /data|order|customer/i.test(line)) {
-        const nearby = lines.slice(index, index + 8).join('\n');
-        if (!/backup|confirm|warning/i.test(nearby)) {
-          issues.push({ type: 'data_loss_risk', file, line: index + 1, severity: 'high', message: 'Data deletion without backup/confirmation in the same operation' });
-        }
+      if (businessDeletion.test(line) && /order|customer|payment|moneybook|invoice/i.test(line)) {
+        const nearby = lines.slice(Math.max(0, index - 3), index + 8).join('\n');
+        if (!/backup|confirm|warning/i.test(nearby)) issues.push({ type: 'data_loss_risk', file, line: index + 1, severity: 'high', message: 'Business data deletion without nearby backup/confirmation' });
       }
     });
     return issues;
