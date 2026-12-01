@@ -36,3 +36,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run Cloud mocked browser smoke test
         run: node apps/cloud/tests/e2e-mock.cjs
+      - name: Run Local product catalogue, discounts, and invoice browser test
+        run: node apps/local/tests/e2e-local.cjs
