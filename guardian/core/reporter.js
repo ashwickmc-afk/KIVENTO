@@ -75,11 +75,12 @@ export class Reporter {
   }
 
   calculateHealth(results) {
-    const hasCritical = results.some(r => r.severity === 'critical' && r.status === 'FAIL');
-    const hasHigh = results.some(r => r.severity === 'high' && r.status === 'FAIL');
+    const hasCritical = results.some(r => ['FAIL', 'ERROR'].includes(r.status) && r.severity === 'critical');
+    const hasHigh = results.some(r => ['FAIL', 'ERROR'].includes(r.status) && r.severity === 'high');
     const hasFail = results.some(r => r.status === 'FAIL' || r.status === 'ERROR');
     const hasUnknown = results.some(r => r.status === 'UNKNOWN');
-    const hasNotTested = results.some(r => r.status === 'NOT_TESTED');
+    const hasNotTested = results.some(r => ['NOT_TESTED', 'SKIPPED'].includes(r.status));
+    if (results.length === 0) return 'INCOMPLETE';
 
     if (hasCritical) return 'CRITICAL';
     if (hasHigh) return 'UNHEALTHY';
