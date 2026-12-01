@@ -15,11 +15,20 @@ export default {
       missingFiles: [],
       debugCode: [],
       unfinishedTODOs: [],
-      errors: []
+      errors: [],
+      diffScanExecuted: false,
+      diffScanBase: null
     };
 
     const sourceDirs = config.repository.source_dirs;
     const ignorePatterns = config.repository.ignore_patterns;
+
+    const diffScan = await this.scanGitDiff(projectRoot, sourceDirs);
+    results.diffScanExecuted = diffScan.executed;
+    results.diffScanBase = diffScan.base || null;
+    results.suspiciousChanges.push(...diffScan.suspiciousChanges);
+    results.regressions.push(...diffScan.regressions);
+    if (diffScan.error) results.errors.push(diffScan.error);
 
     // Find all JS/HTML/CSS files
     const files = await this.findSourceFiles(projectRoot, sourceDirs, ignorePatterns);
@@ -52,13 +61,25 @@ export default {
     // Aggregate into final result
     const totalIssues = Object.values(results).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
     
+    if (totalIssues === 0 && !results.diffScanExecuted) {
+      return {
+        name: 'code_monitoring',
+        status: 'NOT_TESTED',
+        severity: 'high',
+        message: 'Code monitoring diff scan did not execute',
+        evidence: [`Scanned ${files.length} files`, results.errors.join('; ') || 'Git diff unavailable'],
+        remediation: 'Run in a checkout with a reachable base branch',
+        confirmed: true,
+        heuristic: false
+      };
+    }
     if (totalIssues === 0) {
       return {
         name: 'code_monitoring',
         status: 'PASS',
         severity: 'low',
         message: 'Code monitoring completed - no issues detected',
-        evidence: [`Scanned ${files.length} files`],
+        evidence: [`Scanned ${files.length} files`, `Git diff scan executed against ${diffScan.base}; ${diffScan.changedSourceFiles} source files checked`],
         remediation: 'None required',
         confirmed: true,
         heuristic: false
@@ -66,8 +87,8 @@ export default {
     }
 
     // Determine severity based on issue types
-    const criticalIssues = results.brokenReferences.filter(r => r.severity === 'critical').length;
-    const highIssues = results.debugCode.filter(r => r.severity === 'high').length + results.missingFiles.filter(r => r.severity === 'high').length;
+    const criticalIssues = results.brokenReferences.filter(r => r.severity === 'critical').length + results.suspiciousChanges.filter(r => r.severity === 'critical').length + results.regressions.filter(r => r.severity === 'critical').length;
+    const highIssues = results.debugCode.filter(r => r.severity === 'high').length + results.missingFiles.filter(r => r.severity === 'high').length + results.suspiciousChanges.filter(r => r.severity === 'high').length + results.regressions.filter(r => r.severity === 'high').length;
     
     let severity = 'low';
     if (criticalIssues > 0) severity = 'critical';
@@ -90,6 +111,67 @@ export default {
       confirmed: true,
       heuristic: true
     };
+  },
+
+  async scanGitDiff(projectRoot, sourceDirs) {
+    try {
+      const gitModule = await import('simple-git');
+      const simpleGit = gitModule.default || gitModule.simpleGit;
+      const git = simpleGit(projectRoot);
+      const base = process.env.GITHUB_BASE_REF || 'main';
+      await git.fetch('origin', base);
+      const baseSha = (await git.revparse(['FETCH_HEAD'])).trim();
+      const diff = await git.diff([`${baseSha}...HEAD]);
+      const analysis = this.analyzeDiff(diff, sourceDirs);
+      return { executed: true, base, changedSourceFiles: analysis.changedSourceFiles, suspiciousChanges: analysis.suspiciousChanges, regressions: analysis.regressions, error: null };
+    } catch (error) {
+      return { executed: false, base: null, changedSourceFiles: 0, suspiciousChanges: [], regressions: [], error: `Git diff scan failed: ${error.message}` };
+    }
+  },
+
+  analyzeDiff(diff, sourceDirs) {
+    const suspiciousChanges = [];
+    const regressions = [];
+    const sourcePrefixes = (sourceDirs || []).map(dir => dir.replace(/\\/g, '/').replace(/\/$/, '') + '/');
+    let currentFile = '';
+    let newLine = 0;
+    let oldLine = 0;
+    const scannedFiles = new Set();
+    const isSourceFile = file => sourcePrefixes.some(prefix => file.startsWith(prefix));
+    for (const line of diff.split('\n')) {
+      if (line.startsWith('diff --git ')) {
+        const match = line.match(/^diff --git a\/[^ ]+ b\/(.+)$/);
+        currentFile = match?.[1] || '';
+        if (isSourceFile(currentFile)) scannedFiles.add(currentFile);
+        continue;
+      }
+      if (line.startsWith('@@')) {
+        const hunk = line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+        if (hunk) { oldLine = Number(hunk[1]); newLine = Number(hunk[2]); }
+        continue;
+      }
+      if (!currentFile || !isSourceFile(currentFile)) continue;
+      if (line.startsWith('+') && !line.startsWith('+++')) {
+        const code = line.slice(1).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/, '').trim();
+        const addedLine = newLine++;
+        if (/\beval\s*\(|new\s+Function\s*\(|\.innerHTML\s*=|\bdebugger\s*;?|console\.log\s*\(/.test(code)) {
+          suspiciousChanges.push({ type: 'suspicious_added_code', file: currentFile, line: addedLine, severity: /\beval\s*\(|new\s+Function\s*\(|\.innerHTML\s*=/.test(code) ? 'critical' : 'high', message: 'Potentially unsafe/debug code added in source diff' });
+        }
+        if (/\b(?:api[_-]?key|secret|token|password)\s*[:=]\s*['"][^'"]{8,}['"]/i.test(code)) {
+          suspiciousChanges.push({ type: 'possible_secret_added', file: currentFile, line: addedLine, severity: 'critical', message: 'Potential hardcoded secret added in source diff' });
+        }
+      } else if (line.startsWith('-') && !line.startsWith('---')) {
+        const code = line.slice(1).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/, '').trim();
+        const removedLine = oldLine++;
+        if (/Number\.isFinite|isNaN|idempot|sanitize|DOMPurify|Math\.round|try\s*\{|catch\s*\(|backup|schema|assert\(|expect\(/i.test(code)) {
+          regressions.push({ type: 'guard_or_test_removed', file: currentFile, line: Math.max(1, newLine), severity: 'high', message: `Potential validation/test guard removed (old line ${removedLine})` });
+        }
+      } else if (line.startsWith(' ')) {
+        oldLine++;
+        newLine++;
+      }
+    }
+    return { suspiciousChanges, regressions, changedSourceFiles: scannedFiles.size };
   },
 
   async findSourceFiles(projectRoot, sourceDirs, ignorePatterns) {
