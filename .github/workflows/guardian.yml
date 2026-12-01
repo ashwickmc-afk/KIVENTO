@@ -2,7 +2,7 @@ name: Guardian CI/CD Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [main, guardian-bot]
   pull_request:
     branches: [main]
   schedule:
@@ -54,8 +54,45 @@ jobs:
           cd guardian
           npm run guardian:validate
 
+  guardian-branch-validation:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/guardian-bot'
+    name: Guardian Branch Validation (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Guardian branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Guardian dependencies
+        run: |
+          cd guardian
+          npm install
+      - name: Run Guardian unit tests
+        run: |
+          cd guardian
+          npm test
+      - name: Run Guardian CI checks
+        run: |
+          cd guardian
+          npm run guardian:ci
+      - name: Upload branch Guardian reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardian-branch-reports
+          path: guardian/guardian-reports/
+          retention-days: 14
+
+
   guardian-trusted:
-    if: github.event_name == 'push' || github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     name: Guardian (trusted main)
     runs-on: ubuntu-latest
     timeout-minutes: 30
