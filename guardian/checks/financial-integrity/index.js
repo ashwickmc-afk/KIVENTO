@@ -99,215 +99,122 @@ export default {
 
   checkInvalidValues(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      // Check for missing NaN/Infinity validation on numeric operations
-      if (/\bparseFloat\b|\bparseInt\b/.test(line) && !line.includes('isNaN') && !line.includes('isFinite')) {
-        issues.push({
-          type: 'invalid_value_handling',
-          file, line: index + 1, severity: 'high',
-          message: 'Numeric parsing without NaN/Infinity validation'
-        });
+      if (/\bparseFloat\b|\bparseInt\b/.test(line) && !/isNaN|isFinite/.test(line)) {
+        issues.push({ type: 'invalid_value_handling', file, line: index + 1, severity: 'high', message: 'Numeric parsing without NaN/Infinity validation' });
       }
-      
-      // Check for division without zero check
-      if (/\//.test(line) && !line.includes('if') && !line.includes('?')) {
-        // Division by a positive numeric literal cannot divide by zero.
-        const variableDenominator = /\w+\s*\/\s*(?!\d+(?:\.\d+)?\b)\w+/.test(line);
-        if (variableDenominator && !/\*\s*0|\/\s*1\b/.test(line)) {
-          // Only flag if it's a calculation, not a comment
-          if (!line.trim().startsWith('//')) {
-            issues.push({
-              type: 'potential_division_by_zero',
-              file, line: index + 1, severity: 'medium',
-              message: 'Potential division by zero without guard'
-            });
-          }
-        }
+      const denominatorMatches = [...line.matchAll(/\b[\w$]+\s*\/\s*([A-Za-z_$][\w$]*|\d+(?:\.\d+)?)/g)];
+      const hasRiskyDivision = denominatorMatches.some(match => !/^\d+(?:\.\d+)?$/.test(match[1]) || Number(match[1]) === 0);
+      if (hasRiskyDivision && !line.includes('if') && !line.includes('?')) {
+        issues.push({ type: 'potential_division_by_zero', file, line: index + 1, severity: 'medium', message: 'Potential division by zero without guard' });
       }
     });
-
     return issues;
   },
-
   checkPaymentDuplication(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      // Check for payment processing without idempotency
-      if (/processPayment|addPayment|recordPayment/i.test(line)) {
-        if (!content.includes('idempot') && !content.includes('duplicate') && !content.includes('alreadyPaid')) {
-          issues.push({
-            type: 'payment_duplication_risk',
-            file, line: index + 1, severity: 'high',
-            message: 'Payment processing without duplicate/idempotency check'
-          });
-        }
+      if (/processPayment|addPayment|recordPayment/i.test(line) && !/idempot|duplicate|alreadyPaid/i.test(code)) {
+        issues.push({ type: 'payment_duplication_risk', file, line: index + 1, severity: 'high', message: 'Payment processing without duplicate/idempotency check' });
       }
     });
-
     return issues;
   },
-
   checkRounding(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      // Check for floating point arithmetic without rounding
-      if (/\*\s*0\.\d+|\+\s*0\.\d+/.test(line) && !line.includes('toFixed') && !line.includes('Math.round')) {
-        issues.push({
-          type: 'floating_point_risk',
-          file, line: index + 1, severity: 'medium',
-          message: 'Floating point arithmetic without explicit rounding'
-        });
+      if (/\*\s*0\.\d+|\+\s*0\.\d+/.test(line) && !/toFixed|Math\.round/.test(line)) {
+        issues.push({ type: 'floating_point_risk', file, line: index + 1, severity: 'medium', message: 'Floating point arithmetic without explicit rounding' });
       }
     });
-
     return issues;
   },
-
   checkGSTCalculations(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
-    // Check if GST calculation exists but lacks CGST/SGST/IGST handling
-    const hasGST = /gst|GST/i.test(content);
-    if (hasGST) {
-      if (!content.includes('CGST') && !content.includes('SGST') && !content.includes('IGST')) {
-        issues.push({
-          type: 'gst_incomplete',
-          file, line: 1, severity: 'medium',
-          message: 'GST calculation without CGST/SGST/IGST handling'
-        });
-      }
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    if (/\bgst\b/i.test(code) && !/\b(?:CGST|SGST|IGST)\b/i.test(code)) {
+      issues.push({ type: 'gst_incomplete', file, line: 1, severity: 'medium', message: 'GST calculation without CGST/SGST/IGST handling' });
     }
-
     return issues;
   },
-
   checkOrderTotals(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      // Check for order total calculation
       if (/orderTotal|totalOrder|calculateTotal/i.test(line)) {
-        const hasAccumulator = /\btotal\s*\+=|\btotal\s*=\s*total\s*\+|\bfor\s*(?:\(|\s)/.test(content);
-        if (!content.includes('reduce') && !content.includes('sum') && !content.includes('aggregate') && !hasAccumulator) {
-          issues.push({
-            type: 'order_total_risk',
-            file, line: index + 1, severity: 'medium',
-            message: 'Order total calculation without aggregation logic'
-          });
+        const hasAccumulator = /\btotal\s*\+=|\btotal\s*=\s*total\s*\+|\bfor\s*(?:\(|\s)/.test(code);
+        if (!/reduce|sum|aggregate/i.test(code) && !hasAccumulator) {
+          issues.push({ type: 'order_total_risk', file, line: index + 1, severity: 'medium', message: 'Order total calculation without aggregation logic' });
         }
       }
     });
-
     return issues;
   },
-
   checkProfitCalculations(content, file) {
     const issues = [];
-    // Check for negative profit handling
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
       if (/profit|margin/i.test(line) && /-/.test(line)) {
-        // A negative profit can be a valid business loss; validate numeric inputs instead of clamping profit.
-        const hasNumericInputValidation = content.includes('Number.isFinite') && /cost|sellingPrice/i.test(content);
-        if (!content.includes('Math.max') && !content.includes('Math.abs') && !hasNumericInputValidation) {
-          issues.push({
-            type: 'profit_negative_risk',
-            file, line: index + 1, severity: 'low',
-            message: 'Profit calculation without negative value handling'
-          });
+        const hasNumericInputValidation = code.includes('Number.isFinite') && /cost|sellingPrice/i.test(code);
+        if (!hasNumericInputValidation) {
+          issues.push({ type: 'profit_input_validation_risk', file, line: index + 1, severity: 'low', message: 'Profit calculation inputs lack numeric validation' });
         }
       }
     });
-
     return issues;
   },
-
   checkMoneyBook(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/moneyBook|MoneyBook/i.test(line)) {
-        // Check for orphaned entry risk
-        if (!content.includes('orphan') && !content.includes('cleanup') && !content.includes('delete')) {
-          issues.push({
-            type: 'money_book_cleanup_risk',
-            file, line: index + 1, severity: 'medium',
-            message: 'Money Book operations without cleanup/orphan handling'
-          });
-        }
+      if (/moneyBook|MoneyBook/i.test(line) && !/orphan|cleanup|delete/i.test(code)) {
+        issues.push({ type: 'money_book_cleanup_risk', file, line: index + 1, severity: 'medium', message: 'Money Book operations without cleanup/orphan handling' });
       }
     });
-
     return issues;
   },
-
   checkPartialPayments(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/partial|Partial/i.test(line)) {
-        if (!content.includes('paid') && !content.includes('due') && !content.includes('balance')) {
-          issues.push({
-            type: 'partial_payment_risk',
-            file, line: index + 1, severity: 'medium',
-            message: 'Partial payment handling without paid/due/balance tracking'
-          });
-        }
+      if (/partial|Partial/i.test(line) && !/paid|due|balance/i.test(code)) {
+        issues.push({ type: 'partial_payment_risk', file, line: index + 1, severity: 'medium', message: 'Partial payment handling without paid/due/balance tracking' });
       }
     });
-
     return issues;
   },
-
   checkRefunds(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/refund|Refund/i.test(line)) {
-        if (!content.includes('negative') && !content.includes('reverse') && !content.includes('subtract')) {
-          issues.push({
-            type: 'refund_risk',
-            file, line: index + 1, severity: 'medium',
-            message: 'Refund handling without reverse/subtract logic'
-          });
-        }
+      if (/refund|Refund/i.test(line) && !/negative|reverse|subtract/i.test(code)) {
+        issues.push({ type: 'refund_risk', file, line: index + 1, severity: 'medium', message: 'Refund handling without reverse/subtract logic' });
       }
     });
-
     return issues;
   },
-
   checkOrphanedEntries(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/deleteOrder|removeOrder|delete.*order/i.test(line)) {
-        if (!content.includes('moneyBook') && !content.includes('MoneyBook') && !content.includes('payment')) {
-          issues.push({
-            type: 'orphaned_entry_risk',
-            file, line: index + 1, severity: 'high',
-            message: 'Order deletion without Money Book/payment cleanup'
-          });
-        }
+      if (/deleteOrder|removeOrder|delete.*order/i.test(line) && !/moneyBook|MoneyBook|payment/i.test(code)) {
+        issues.push({ type: 'orphaned_entry_risk', file, line: index + 1, severity: 'high', message: 'Order deletion without Money Book/payment cleanup' });
       }
     });
-
     return issues;
   },
-
   async checkFinancialTests(projectRoot) {
     const issues = [];
     const { glob } = await import('glob');
