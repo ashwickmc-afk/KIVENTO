@@ -115,7 +115,7 @@ class Guardian {
     for (const [name, config] of Object.entries(this.config.checks)) {
       if (this.options.check && name !== this.options.check) continue;
       if (!config.enabled) continue;
-      if (tiers.includes(config.tier)) {
+      if (this.options.check || tiers.includes(config.tier)) {
         checks.push(name);
       }
     }
@@ -191,7 +191,7 @@ class Guardian {
       mkdirSync(outputDir, { recursive: true });
     }
 
-    const report = this.reporter.generate(this.results, this.config, this.startTime);
+    const report = this.reporter.generate(this.results, this.config, this.startTime, this.safety.getViolations());
     
     // JSON report
     writeFileSync(
@@ -279,10 +279,8 @@ class Guardian {
   }
 
   getExitCode() {
-    const severities = this.results.map(r => r.severity);
-    
-    if (severities.includes('critical')) return 2;
-    if (severities.includes('high')) return 1;
+    if (this.results.some(r => ['FAIL', 'ERROR'].includes(r.status) && r.severity === 'critical')) return 2;
+    if (this.results.some(r => ['FAIL', 'ERROR'].includes(r.status) && r.severity === 'high')) return 1;
     if (this.results.some(r => ['FAIL', 'ERROR', 'UNKNOWN', 'NOT_TESTED', 'SKIPPED'].includes(r.status))) return 1;
     if (this.selfValidationIncomplete || this.results.length === 0) return 1;
     return 0;
