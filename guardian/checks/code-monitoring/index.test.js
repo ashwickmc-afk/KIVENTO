@@ -67,3 +67,17 @@ test('diff scanner ignores Guardian-only changes outside configured app sources'
   assert.deepEqual(result.suspiciousChanges, []);
   assert.deepEqual(result.regressions, []);
 });
+
+test('root-relative and query-string references resolve from project root', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'guardian-root-ref-'));
+  try {
+    mkdirSync(join(root, 'apps', 'local'), { recursive: true });
+    writeFileSync(join(root, 'apps', 'local', 'bundle.js'), 'export default 1;');
+    writeFileSync(join(root, 'apps', 'local', 'style.css'), 'body{}');
+    const html = '<script src="/apps/local/bundle.js?v=2"></script>\n<link href="/apps/local/style.css#icon">';
+    const findings = await codeMonitoring.findBrokenReferences(html, join(root, 'apps', 'local', 'index.html'), root);
+    assert.deepEqual(findings, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
