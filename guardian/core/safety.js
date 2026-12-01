@@ -121,17 +121,14 @@ export class SafetyRules {
       /(eyJ[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-]+)/g,
       // Generic long strings that look like keys
       /(['"])[a-zA-Z0-9_\-]{32,}\1/g,
-      // Connection strings
+      // Provider-specific tokens and connection strings
+      /(github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{20,}|AIza[A-Za-z0-9_-]{30,})/g,
       /(mongodb|postgres|mysql|redis):\/\/[^\s'"]+/gi,
     ];
 
     let sanitized = text;
     for (const pattern of secretPatterns) {
       sanitized = sanitized.replace(pattern, (match) => {
-        // Keep first 4 and last 4 chars for identification
-        if (match.length > 12) {
-          return match.slice(0, 4) + '***REDACTED***' + match.slice(-4);
-        }
         return '***REDACTED***';
       });
     }
