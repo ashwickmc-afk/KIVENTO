@@ -85,60 +85,24 @@ export default {
 
   checkXSS(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      // Check for innerHTML with user data
-      if (/\.innerHTML\s*=/.test(line)) {
-        if (!content.includes('escape') && !content.includes('sanitize') && !content.includes('DOMPurify')) {
-          issues.push({
-            type: 'xss_innerhtml',
-            file, line: index + 1, severity: 'high',
-            message: 'innerHTML assignment without sanitization'
-          });
-        }
+      if (/\.innerHTML\s*=/.test(line) && !/escape|sanitize|DOMPurify/i.test(line)) {
+        issues.push({ type: 'xss_innerhtml', file, line: index + 1, severity: 'high', message: 'innerHTML assignment without sanitization' });
       }
-      
-      // Check for document.write with user data
-      if (/document\.write\(/.test(line)) {
-        issues.push({
-          type: 'xss_document_write',
-          file, line: index + 1, severity: 'high',
-          message: 'document.write() with potential XSS'
-        });
+      if (/document\.write\s*\(/.test(line)) {
+        issues.push({ type: 'xss_document_write', file, line: index + 1, severity: 'high', message: 'document.write() with potentially unsafe content' });
       }
-      
-      // Check for dangerouslySetInnerHTML (React)
-      if (/dangerouslySetInnerHTML/.test(line)) {
-        issues.push({
-          type: 'xss_dangerous_innerhtml',
-          file, line: index + 1, severity: 'high',
-          message: 'dangerouslySetInnerHTML usage'
-        });
+      if (/\beval\s*\(/.test(line)) {
+        issues.push({ type: 'xss_eval', file, line: index + 1, severity: 'critical', message: 'eval() executes untrusted code' });
       }
-      
-      // Check for eval with user input
-      if (/\beval\(/.test(line) && !line.trim().startsWith('//')) {
-        issues.push({
-          type: 'xss_eval',
-          file, line: index + 1, severity: 'critical',
-          message: 'eval() usage - potential code injection'
-        });
-      }
-      
-      // Check for new Function with user input
-      if (/new Function\(/.test(line)) {
-        issues.push({
-          type: 'xss_new_function',
-          file, line: index + 1, severity: 'critical',
-          message: 'new Function() usage - potential code injection'
-        });
+      if (/new\s+Function\s*\(/.test(line)) {
+        issues.push({ type: 'xss_new_function', file, line: index + 1, severity: 'critical', message: 'new Function() dynamically executes code' });
       }
     });
-
     return issues;
   },
-
   checkInjection(content, file) {
     const issues = [];
     const lines = content.split('\n');
@@ -160,27 +124,19 @@ export default {
 
   checkUnsafeInnerHTML(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/\.innerHTML\s*=/.test(line)) {
-        if (!/escape|sanitize|DOMPurify|trusted/i.test(line)) {
-          issues.push({
-            type: 'unsafe_innerhtml',
-            file, line: index + 1, severity: 'high',
-            message: 'Unsafe innerHTML assignment'
-          });
-        }
+      if (/\.innerHTML\s*=/.test(line) && !/escape|sanitize|DOMPurify|trusted/i.test(line)) {
+        issues.push({ type: 'unsafe_innerhtml', file, line: index + 1, severity: 'high', message: 'Unsafe innerHTML assignment' });
       }
     });
-
     return issues;
   },
-
   checkSecrets(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     const secretPatterns = [
       { pattern: /api[_-]?key\s*[:=]\s*['"][a-zA-Z0-9_\-]{20,}['"]/i, name: 'API key' },
       { pattern: /secret\s*[:=]\s*['"][a-zA-Z0-9_\-]{20,}['"]/i, name: 'Secret' },
@@ -189,22 +145,15 @@ export default {
       { pattern: /eyJ[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-]+/, name: 'JWT token' },
       { pattern: /(mongodb|postgres|mysql|redis):\/\/[^\s'"]+/, name: 'Connection string' }
     ];
-
     lines.forEach((line, index) => {
       for (const { pattern, name } of secretPatterns) {
-        if (pattern.test(line) && !line.trim().startsWith('//') && !line.includes('example') && !line.includes('placeholder')) {
-          issues.push({
-            type: 'secret_leakage',
-            file, line: index + 1, severity: 'critical',
-            message: `Potential ${name} in source code`
-          });
+        if (pattern.test(line) && !line.trim().startsWith('//')) {
+          issues.push({ type: 'hardcoded_secret', file, line: index + 1, severity: 'critical', message: `Potential hardcoded ${name}` });
         }
       }
     });
-
     return issues;
   },
-
   checkAuthIssues(content, file) {
     const issues = [];
     const lines = content.split('\n');
