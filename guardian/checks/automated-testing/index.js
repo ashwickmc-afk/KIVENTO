@@ -136,7 +136,7 @@ export default {
     
     const patterns = ['**/test*/**', '**/spec*/**', '**/__tests__/**', '**/*.test.js', '**/*.spec.js'];
     for (const pattern of patterns) {
-      const matches = await glob(pattern, { cwd: projectRoot, absolute: true });
+      const matches = await glob(pattern, { cwd: projectRoot, absolute: true, ignore: ['**/node_modules/**', '**/fixtures/**', '**/guardian-reports/**', '**/archive/**'] });
       for (const match of matches) {
         try {
           const stat = statSync(match);
@@ -355,7 +355,7 @@ export default {
     const falsePasses = [];
     const { glob } = await import('glob');
     const { readFileSync } = await import('fs');
-    const testFiles = await glob('**/*.test.js', { cwd: projectRoot, absolute: true });
+    const testFiles = await glob('**/*.test.js', { cwd: projectRoot, absolute: true, ignore: ['**/node_modules/**', '**/fixtures/**', '**/guardian-reports/**', '**/archive/**'] });
     for (const file of testFiles) {
       try {
         falsePasses.push(...this.scanFalseGreenContent(readFileSync(file, 'utf8'), file));
