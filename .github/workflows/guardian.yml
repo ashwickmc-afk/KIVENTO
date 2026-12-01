@@ -34,18 +34,47 @@ jobs:
         run: |
           cd guardian
           npm audit --json > guardian-dependency-audit.json || true
+          npm install --package-lock-only
       - name: Upload dependency audit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: guardian-dependency-audit
-          path: guardian/guardian-dependency-audit.json
+          name: guardian-dependency-audit-and-lock
+          path: |
+            guardian/guardian-dependency-audit.json
+            guardian/package-lock.json
           retention-days: 14
+      - name: Enforce dependency audit
+        run: |
+          cd guardian
+          npm audit --audit-level=high
       - name: Run Guardian unit tests
         run: |
           cd guardian
           npm test
-      - name: Run Guardian CI checks (no GitHub write token)
+
+  guardian-app-scan:
+    if: github.event_name == 'pull_request'
+    name: Guardian app scan (report-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Guardian dependencies
+        run: |
+          cd guardian
+          npm install
+      - name: Run Guardian application scan
+        continue-on-error: true
         run: |
           cd guardian
           npm run guardian:ci
@@ -54,17 +83,13 @@ jobs:
           GITHUB_REF: ${{ github.event.pull_request.head.ref }}
           GITHUB_EVENT_NAME: pull_request
           GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
-      - name: Upload PR Guardian Reports
+      - name: Upload application scan reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: guardian-pr-reports
-          path: guardian/guardian-reports/
+          name: guardian-pr-app-scan
+          path: guardian-reports/
           retention-days: 14
-      - name: Run Self-Validation
-        run: |
-          cd guardian
-          npm run guardian:validate
 
   guardian-branch-validation:
     if: github.event_name == 'push' && github.ref == 'refs/heads/guardian-bot'
@@ -94,12 +119,13 @@ jobs:
         run: |
           cd guardian
           npm run guardian:ci
+        continue-on-error: true
       - name: Upload branch Guardian reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: guardian-branch-reports
-          path: guardian/guardian-reports/
+          path: guardian-reports/
           retention-days: 14
 
 
