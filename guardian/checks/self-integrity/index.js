@@ -26,7 +26,7 @@ export default {
     for (const file of guardianFiles) {
       const content = await this.readFile(file);
       if (!content) continue;
-      const syntaxIssues = this.checkSyntax(content, file);
+      const syntaxIssues = await this.checkSyntax(content, file);
       results.guardianScriptsWork.issues.push(...syntaxIssues);
       issues.push(...syntaxIssues);
     }
@@ -34,8 +34,9 @@ export default {
 
     // 2. Check if Guardian module tests exist
     const testFiles = await this.findGuardianTests(projectRoot);
-    results.moduleTests.run = testFiles.length > 0;
-    results.moduleTests.passed = testFiles.length;
+    results.moduleTests.found = testFiles.length;
+    // Finding tests is not the same as executing them.
+    results.moduleTests.run = false;
 
     // 3. Validate report accuracy (compare JSON vs HTML)
     const reportAccuracy = await this.validateReportAccuracy(projectRoot);
@@ -81,6 +82,24 @@ export default {
     const totalIssues = issues.length;
     
     if (totalIssues === 0) {
+      const validationIncomplete = !results.moduleTests.run || fixtureResults.executed !== true;
+      if (validationIncomplete) {
+        return {
+          name: 'self_integrity',
+          status: 'NOT_TESTED',
+          severity: 'high',
+          message: 'Self-validation is incomplete: module tests and/or fixture assertions were not executed.',
+          evidence: [
+            `Guardian files checked: ${guardianFiles.length}`,
+            `Module test files found: ${results.moduleTests.found || 0}; executed: ${results.moduleTests.run}`,
+            `Fixture execution: ${fixtureResults.executed ? 'EXECUTED' : 'NOT EXECUTED'}`,
+            fixtureResults.reason || 'Fixture-based assertions are not implemented'
+          ],
+          remediation: 'Implement and execute module tests and fixture assertions before reporting self-integrity as PASS.',
+          confirmed: true,
+          heuristic: false
+        };
+      }
       return {
         name: 'self_integrity',
         status: 'PASS',
@@ -131,7 +150,7 @@ export default {
     try { return readFileSync(filepath, 'utf8'); } catch { return null; }
   },
 
-  checkSyntax(content, file) {
+  async checkSyntax(content, file) {
     const issues = [];
     try {
       const esprima = await import('esprima');
@@ -195,36 +214,13 @@ export default {
   },
 
   async testAgainstFixtures(projectRoot, config) {
-    const { glob } = await import('glob');
-    const { readFileSync, existsSync } = await import('fs');
-    const { resolve, join } = await import('path');
-    
-    const fixturesDir = resolve(projectRoot, config.self_validation.fixtures_dir);
-    let passed = 0;
-    let failed = 0;
-    
-    // Test broken fixtures
-    const brokenDir = join(fixturesDir, 'broken');
-    if (existsSync(brokenDir)) {
-      const brokenFiles = await glob('**/*', { cwd: brokenDir, absolute: true, nodir: true });
-      for (const file of brokenFiles) {
-        // Guardian should detect issues in broken fixtures
-        // This is a placeholder - real implementation would run Guardian against fixtures
-        passed++;
-      }
-    }
-    
-    // Test good fixtures
-    const goodDir = join(fixturesDir, 'good');
-    if (existsSync(goodDir)) {
-      const goodFiles = await glob('**/*', { cwd: goodDir, absolute: true, nodir: true });
-      for (const file of goodFiles) {
-        // Guardian should NOT report false positives
-        passed++;
-      }
-    }
-    
-    return { passed, failed };
+    // Fixture files are currently only placeholders. Do not count discovery as passing tests.
+    return {
+      passed: 0,
+      failed: 0,
+      executed: false,
+      reason: 'Fixture files are only enumerated; Guardian does not execute assertions against them yet.'
+    };
   },
 
   async checkStaleReports(projectRoot) {
