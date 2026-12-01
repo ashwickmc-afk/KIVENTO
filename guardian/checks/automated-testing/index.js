@@ -325,49 +325,36 @@ export default {
     return { run: found, passed: found ? 1 : 0, failed: 0 };
   },
 
+  scanFalseGreenContent(content, file = 'unknown') {
+    // Strip comments first so explanatory comments cannot satisfy assertion checks.
+    const source = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const falsePasses = [];
+    const testBlocks = source.match(/(?:test|it)\s*\([^)]+\)\s*\{[\s\S]*?\}/g) || [];
+    for (const block of testBlocks) {
+      if (!/expect\(|assert\(|should\(/.test(block)) {
+        falsePasses.push({ file, type: 'no_assertions', message: 'Test block without any assertions' });
+      }
+    }
+    if (/expect\(true\)\.toBe\(true\)|assert\(true === true\)/.test(source)) {
+      falsePasses.push({ file, type: 'trivial_assertion', message: 'Test contains trivial/tautological assertion' });
+    }
+    const mockOnlySource = source.replace(/(?:jest|vi|sinon)\.mock\([^;]*;?/g, '');
+    if (/jest\.mock|vi\.mock|sinon\.mock/.test(source) && !/require\(|import\s/.test(mockOnlySource)) {
+      falsePasses.push({ file, type: 'over_mocked', message: 'Test mocks everything without testing real behavior' });
+    }
+    return falsePasses;
+  },
+
   async detectFalsePasses(projectRoot, testDirs) {
     const falsePasses = [];
     const { glob } = await import('glob');
     const { readFileSync } = await import('fs');
-    
     const testFiles = await glob('**/*.test.js', { cwd: projectRoot, absolute: true });
-    
     for (const file of testFiles) {
       try {
-        const content = readFileSync(file, 'utf8');
-        
-        // Check for tests with no assertions
-        const testBlocks = content.match(/(?:test|it)\s*\([^)]+\)\s*\{[\s\S]*?\}/g) || [];
-        for (const block of testBlocks) {
-          if (!/expect\(|assert\(|should\(/.test(block)) {
-            falsePasses.push({
-              file,
-              type: 'no_assertions',
-              message: 'Test block without any assertions'
-            });
-          }
-        }
-        
-        // Check for tests that only test true === true
-        if (/expect\(true\)\.toBe\(true\)|assert\(true === true\)/.test(content)) {
-          falsePasses.push({
-            file,
-            type: 'trivial_assertion',
-            message: 'Test contains trivial/tautological assertion'
-          });
-        }
-        
-        // Check for tests that mock everything and test nothing real
-        if (/jest\.mock|vi\.mock|sinon\.mock/.test(content) && !/require\(|import /.test(content.replace(/jest\.mock|vi\.mock|sinon\.mock/g, ''))) {
-          falsePasses.push({
-            file,
-            type: 'over_mocked',
-            message: 'Test mocks everything without testing real behavior'
-          });
-        }
+        falsePasses.push(...this.scanFalseGreenContent(readFileSync(file, 'utf8'), file));
       } catch {}
     }
-    
     return falsePasses;
   }
 };
