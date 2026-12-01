@@ -164,36 +164,31 @@ class Guardian {
 
   async runSelfValidation(runner) {
     console.log(chalk.bold.cyan('\n🔬 Running Guardian Self-Validation...\n'));
-    const fixturesDir = resolve(PROJECT_ROOT, this.config.self_validation.fixtures_dir);
-    const missing = [];
-
-    if (!existsSync(fixturesDir)) {
-      missing.push('fixtures directory');
-    } else {
-      const brokenDir = join(fixturesDir, 'broken');
-      const goodDir = join(fixturesDir, 'good');
-      if (!existsSync(brokenDir)) missing.push('broken fixtures directory');
-      if (!existsSync(goodDir)) missing.push('good fixtures directory');
-      for (const fixture of this.config.self_validation.must_detect || []) {
-        if (!existsSync(join(brokenDir, fixture))) missing.push(`broken fixture: ${fixture}`);
-      }
+    const selfModule = runner.checkModules.get('self_integrity');
+    let validation = null;
+    let error = null;
+    try {
+      if (!selfModule?.testAgainstFixtures) throw new Error('Self-integrity fixture validator is unavailable');
+      validation = await selfModule.testAgainstFixtures(PROJECT_ROOT, this.config);
+    } catch (err) {
+      error = err;
     }
 
-    // Fixture detection is not implemented. Never claim validation passed.
-    this.selfValidationIncomplete = true;
+    const status = !validation?.executed ? 'NOT_TESTED' : validation.failed > 0 ? 'FAIL' : 'PASS';
+    this.selfValidationIncomplete = status !== 'PASS';
     this.results.push({
       name: 'self-validation',
-      status: 'NOT_TESTED',
-      severity: 'high',
-      message: 'Fixture-based self-validation is not implemented; validation did not execute.',
-      evidence: missing.length ? missing.map(item => `Missing ${item}`) : ['Fixture files exist but are not executed by Guardian'],
-      remediation: 'Implement fixture execution and assertions for broken and good fixtures.',
+      status,
+      severity: status === 'FAIL' ? 'critical' : status === 'NOT_TESTED' ? 'high' : 'low',
+      message: error?.message || (status === 'PASS' ? 'Fixture self-validation passed' : status === 'FAIL' ? `Fixture self-validation failed: ${validation.failed} assertion(s)` : validation?.reason || 'Fixture self-validation did not execute'),
+      evidence: validation?.details || (error ? [error.stack || error.message] : ['No fixture validation evidence']),
+      remediation: status === 'PASS' ? 'None required' : 'Fix fixture detector assertions and rerun validation',
       confirmed: true,
       heuristic: false,
       duration: 0,
       timestamp: new Date().toISOString()
     });
-    console.log(chalk.yellow('  NOT TESTED: fixture validation is not implemented. This run cannot pass validation.'));
+    console.log(status === 'PASS' ? chalk.green('  PASS: fixture validation completed') : chalk.red(`  ${status}: fixture validation is not merge-ready`));
   }
 
   async generateReports() {
