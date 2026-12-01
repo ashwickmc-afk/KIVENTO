@@ -15,7 +15,8 @@ import { program } from 'commander';
 import yaml from 'yaml';
 import chalk from 'chalk';
 import ora from 'ora';
-import { Table } from 'cli-table3';
+import tablePackage from 'cli-table3';
+const { Table } = tablePackage;
 
 import { CheckRunner } from './check-runner.js';
 import { Reporter } from './reporter.js';
