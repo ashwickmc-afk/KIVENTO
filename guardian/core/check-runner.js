@@ -19,6 +19,7 @@ export class CheckRunner {
     this.projectRoot = projectRoot;
     this.safety = safety;
     this.checkModules = new Map();
+    this.moduleLoadErrors = new Map();
     this.moduleLoadPromise = this.loadCheckModules();
   }
 
@@ -38,6 +39,7 @@ export class CheckRunner {
           // Configuration uses underscores; check directories use hyphens. Normalize names to the config key.
           this.checkModules.set(category.replace(/-/g, '_'), module.default || module);
         } catch (err) {
+          this.moduleLoadErrors.set(category.replace(/-/g, '_'), err);
           console.warn(chalk.yellow(`Warning: Could not load check module ${category}: ${err.message}`));
         }
       }
@@ -55,8 +57,16 @@ export class CheckRunner {
     const module = this.checkModules.get(checkName);
     
     if (!module) {
-      return this.createResult(checkName, 'SKIPPED', 'medium', 
-        'Check module not implemented', [], 'Implement the check module');
+      const loadError = this.moduleLoadErrors.get(checkName);
+      const severity = checkConfig.critical || checkConfig.tier === 'P0' ? 'critical' : 'high';
+      if (loadError) {
+        const failed = this.createResult(checkName, 'ERROR', severity,
+          `Check module failed to load: ${loadError.message}`, [loadError.stack || loadError.message],
+          'Fix the check module import/syntax error');
+        return this.safety.enforceResult(failed);
+      }
+      return this.createResult(checkName, 'SKIPPED', severity,
+        'Check module file is missing or not implemented', [], 'Implement the check module');
     }
 
     try {
@@ -69,9 +79,10 @@ export class CheckRunner {
       return result;
     } catch (error) {
       // Check crashed - this is NOT a pass
-      return this.createResult(checkName, 'ERROR', 'critical',
+      const failed = this.createResult(checkName, 'ERROR', 'critical',
         `Check crashed: ${error.message}`, [error.stack],
         'Fix the check implementation', false, false);
+      return this.safety.enforceResult(failed);
     }
   }
 
