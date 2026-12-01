@@ -160,6 +160,75 @@ export default {
     };
   },
 
+  async testAgainstFixtures(projectRoot, config) {
+    const { readFileSync, existsSync } = await import('fs');
+    const { resolve } = await import('path');
+    const fixtureRoot = resolve(projectRoot, config.self_validation?.fixtures_dir || 'guardian/fixtures');
+    if (!existsSync(fixtureRoot)) {
+      return { passed: 0, failed: 1, executed: false, reason: 'Fixture directory missing', details: ['FAIL: fixture root missing'] };
+    }
+    const [financial, data, security, bugDetection, automatedTesting] = await Promise.all([
+      import('../financial-integrity/index.js'),
+      import('../data-integrity/index.js'),
+      import('../security-monitoring/index.js'),
+      import('../bug-detection/index.js'),
+      import('../automated-testing/index.js')
+    ]);
+    const f = financial.default, d = data.default, s = security.default, b = bugDetection.default, a = automatedTesting.default;
+    const read = relativePath => {
+      const file = resolve(fixtureRoot, relativePath);
+      if (!existsSync(file)) throw new Error(`Missing fixture: ${relativePath}`);
+      return { file, content: readFileSync(file, 'utf8') };
+    };
+    const scanFinancial = (content, file) => [
+      ...f.checkInvalidValues(content, file), ...f.checkPaymentDuplication(content, file),
+      ...f.checkRounding(content, file), ...f.checkGSTCalculations(content, file),
+      ...f.checkOrderTotals(content, file), ...f.checkProfitCalculations(content, file),
+      ...f.checkMoneyBook(content, file), ...f.checkPartialPayments(content, file),
+      ...f.checkRefunds(content, file), ...f.checkOrphanedEntries(content, file)
+    ];
+    const scanData = (content, file) => [
+      ...d.checkDataLoss(content, file), ...d.checkDuplicateIDs(content, file),
+      ...d.checkTimestamps(content, file), ...d.checkCSVHandling(content, file),
+      ...d.checkBackupRestore(content, file), ...d.checkMultiTabConflicts(content, file),
+      ...d.checkStorageFailures(content, file), ...d.checkSchemaCompatibility(content, file)
+    ];
+    const scanXss = (content, file) => [
+      ...s.checkXSS(content, file), ...s.checkUnsafeInnerHTML(content, file),
+      ...s.checkSecrets(content, file), ...s.checkUnsafeStorage(content, file)
+    ];
+    const detectorMap = {
+      financial_calculation_error: { path: 'broken/financial_calculation_error.js', scan: x => scanFinancial(x.content, x.file) },
+      data_corruption: { path: 'broken/data_corruption.js', scan: x => scanData(x.content, x.file) },
+      xss_vulnerability: { path: 'broken/xss_vulnerability.js', scan: x => scanXss(x.content, x.file) },
+      broken_import: { path: 'broken/broken_import.js', scan: x => b.checkBrokenImports(x.content, x.file) },
+      false_green_test: { path: 'broken/false_green_test.js', scan: x => a.scanFalseGreenContent(x.content, x.file) }
+    };
+    const details = [];
+    const categories = config.self_validation?.must_detect || Object.keys(detectorMap);
+    for (const category of categories) {
+      const spec = detectorMap[category];
+      if (!spec) { details.push(`FAIL ${category}: detector missing`); continue; }
+      try {
+        const fixture = read(spec.path);
+        const findings = await spec.scan(fixture);
+        details.push(`${findings.length ? 'PASS' : 'FAIL'} ${category}: ${findings.length} finding(s)`);
+      } catch (error) {
+        details.push(`FAIL ${category}: ${error.message}`);
+      }
+    }
+    try {
+      const good = read('good/proper_financial.js');
+      const findings = scanFinancial(good.content, good.file);
+      details.push(`${findings.length === 0 ? 'PASS' : 'FAIL'} good/proper_financial: ${findings.length} false positive(s)`);
+    } catch (error) {
+      details.push(`FAIL good/proper_financial: ${error.message}`);
+    }
+    const passed = details.filter(d => d.startsWith('PASS')).length;
+    const failed = details.length - passed;
+    return { passed, failed, executed: true, details };
+  },
+
   async findGuardianFiles(projectRoot) {
     const { glob } = await import('glob');
     return await glob('guardian/**/*.js', { cwd: projectRoot, absolute: true, ignore: ['**/fixtures/**', '**/node_modules/**', '**/guardian-reports/**'] });
@@ -167,7 +236,7 @@ export default {
 
   async findGuardianTests(projectRoot) {
     const { glob } = await import('glob');
-    return await glob('guardian/**/*.test.js', { cwd: projectRoot, absolute: true });
+    return await glob('guardian/**/*.test.js', { cwd: projectRoot, absolute: true, ignore: ['**/node_modules/**', '**/fixtures/**', '**/guardian-reports/**'] });
   },
 
   async readFile(filepath) {
