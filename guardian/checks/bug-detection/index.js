@@ -16,9 +16,9 @@ export default {
     for (const file of jsFiles) {
       const content = await this.readFile(file);
       if (!content) continue;
-      issues.push(...this.checkSyntaxErrors(content, file));
+      issues.push(...await this.checkSyntaxErrors(content, file));
       issues.push(...this.checkUndefinedReferences(content, file));
-      issues.push(...this.checkBrokenImports(content, file));
+      issues.push(...await this.checkBrokenImports(content, file));
       issues.push(...this.checkAsyncErrors(content, file));
       issues.push(...this.checkErrorHandling(content, file));
       issues.push(...this.checkSilentFailures(content, file));
@@ -82,16 +82,16 @@ export default {
     try { return readFileSync(filepath, 'utf8'); } catch { return null; }
   },
 
-  checkSyntaxErrors(content, file) {
+  async checkSyntaxErrors(content, file) {
     const issues = [];
     try {
       const esprima = await import('esprima');
       esprima.parseModule(content, { tolerant: false });
     } catch (err) {
-      if (err.loc) {
+      if (err.loc || err.lineNumber) {
         issues.push({
           type: 'syntax_error',
-          file, line: err.loc.line, severity: 'critical',
+          file, line: err.loc?.line || err.lineNumber, severity: 'critical',
           message: `Syntax error: ${err.message}`
         });
       } else {
@@ -124,7 +124,7 @@ export default {
     return issues;
   },
 
-  checkBrokenImports(content, file) {
+  async checkBrokenImports(content, file) {
     const issues = [];
     const importRegex = /(?:require|import)\s*\(?['"]([^'"]+)['"]\)?/g;
     let match;
