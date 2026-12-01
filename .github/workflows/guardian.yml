@@ -30,6 +30,17 @@ jobs:
         run: |
           cd guardian
           npm install
+      - name: Capture dependency audit report
+        run: |
+          cd guardian
+          npm audit --json > guardian-dependency-audit.json || true
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardian-dependency-audit
+          path: guardian/guardian-dependency-audit.json
+          retention-days: 14
       - name: Run Guardian unit tests
         run: |
           cd guardian
