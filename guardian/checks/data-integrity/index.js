@@ -78,43 +78,29 @@ export default {
 
   checkDataLoss(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      // Check for data deletion without backup
       if (/delete|remove|clear/i.test(line) && /data|order|customer/i.test(line)) {
-        if (!content.includes('backup') && !content.includes('confirm') && !content.includes('warning')) {
-          issues.push({
-            type: 'data_loss_risk',
-            file, line: index + 1, severity: 'high',
-            message: 'Data deletion without backup/confirmation'
-          });
+        const nearby = lines.slice(index, index + 8).join('\n');
+        if (!/backup|confirm|warning/i.test(nearby)) {
+          issues.push({ type: 'data_loss_risk', file, line: index + 1, severity: 'high', message: 'Data deletion without backup/confirmation in the same operation' });
         }
       }
     });
-
     return issues;
   },
-
   checkDuplicateIDs(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/orderId|orderNumber|generateId|uuid|nanoid/i.test(line)) {
-        if (!content.includes('unique') && !content.includes('duplicate') && !content.includes('exists')) {
-          issues.push({
-            type: 'duplicate_id_risk',
-            file, line: index + 1, severity: 'high',
-            message: 'ID generation without uniqueness check'
-          });
-        }
+      if (/orderId|orderNumber|generateId|uuid|nanoid/i.test(line) && !/unique|duplicate|exists/i.test(code)) {
+        issues.push({ type: 'duplicate_id_risk', file, line: index + 1, severity: 'high', message: 'ID generation without uniqueness check' });
       }
     });
-
     return issues;
   },
-
   checkTimestamps(content, file) {
     const issues = [];
     const lines = content.split('\n');
@@ -136,99 +122,59 @@ export default {
 
   checkCSVHandling(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/csv|CSV/i.test(line)) {
-        if (!content.includes('parse') && !content.includes('escape') && !content.includes('quote')) {
-          issues.push({
-            type: 'csv_parsing_risk',
-            file, line: index + 1, severity: 'medium',
-            message: 'CSV handling without proper parsing/escaping'
-          });
-        }
+      if (/csv|CSV/i.test(line) && /\.split\s*\(/.test(code) && !/csv-parse|Papa\.parse|parseCSV/i.test(code)) {
+        issues.push({ type: 'csv_parsing_risk', file, line: index + 1, severity: 'medium', message: 'CSV parsing uses split() instead of a CSV-aware parser' });
       }
     });
-
     return issues;
   },
-
   checkBackupRestore(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/backup|restore/i.test(line)) {
-        if (!content.includes('verify') && !content.includes('validate') && !content.includes('integrity')) {
-          issues.push({
-            type: 'backup_restore_risk',
-            file, line: index + 1, severity: 'medium',
-            message: 'Backup/restore without verification'
-          });
-        }
+      if (/backup|restore/i.test(line) && !/verify|validate|integrity/i.test(code)) {
+        issues.push({ type: 'backup_restore_risk', file, line: index + 1, severity: 'medium', message: 'Backup/restore without verification' });
       }
     });
-
     return issues;
   },
-
   checkMultiTabConflicts(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/localStorage|IndexedDB/i.test(line)) {
-        if (!content.includes('storage event') && !content.includes('broadcast') && !content.includes('lock')) {
-          issues.push({
-            type: 'multi_tab_conflict_risk',
-            file, line: index + 1, severity: 'medium',
-            message: 'Storage usage without multi-tab conflict handling'
-          });
-        }
+      if (/localStorage|IndexedDB/i.test(line) && !/storage\s+event|broadcast|lock/i.test(code)) {
+        issues.push({ type: 'multi_tab_conflict_risk', file, line: index + 1, severity: 'medium', message: 'Storage usage without multi-tab conflict handling' });
       }
     });
-
     return issues;
   },
-
   checkStorageFailures(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/\.setItem|\.put|\.add|\.put\(/i.test(line)) {
-        if (!content.includes('catch') && !content.includes('try')) {
-          issues.push({
-            type: 'storage_failure_risk',
-            file, line: index + 1, severity: 'high',
-            message: 'Storage write without error handling'
-          });
-        }
+      if (/\.setItem|\.put|\.add/i.test(line) && !/catch|try/.test(code)) {
+        issues.push({ type: 'storage_failure_risk', file, line: index + 1, severity: 'high', message: 'Storage write without error handling' });
       }
     });
-
     return issues;
   },
-
   checkSchemaCompatibility(content, file) {
     const issues = [];
-    const lines = content.split('\n');
-    
+    const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/migration|schema|version/i.test(line)) {
-        if (!content.includes('compat') && !content.includes('fallback') && !content.includes('default')) {
-          issues.push({
-            type: 'schema_compat_risk',
-            file, line: index + 1, severity: 'medium',
-            message: 'Schema/migration without compatibility handling'
-          });
-        }
+      if (/migration|schema|version/i.test(line) && !/compat|fallback|default/i.test(code)) {
+        issues.push({ type: 'schema_compat_risk', file, line: index + 1, severity: 'medium', message: 'Schema/migration without compatibility handling' });
       }
     });
-
     return issues;
   },
-
   async checkDataTests(projectRoot) {
     const issues = [];
     const { glob } = await import('glob');
