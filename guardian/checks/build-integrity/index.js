@@ -42,7 +42,7 @@ export default {
     }
 
     // 4. Check source/build mismatches
-    const mismatches = await this.checkSourceBuildMismatch(projectRoot);
+    const mismatches = await this.checkSourceBuildMismatch(projectRoot, config);
     results.sourceBuildMismatch = mismatches;
     issues.push(...mismatches);
 
@@ -241,8 +241,9 @@ export default {
     const issues = [];
     const { existsSync, readFileSync } = await import('fs');
     const { resolve } = await import('path');
-    const sourceDirs = config.repository.source_dirs || ['apps/local', 'apps/cloud'];
-    const buildDirs = config.repository.build_dirs || ['dist', 'build'];
+    const repositoryConfig = config?.repository || {};
+    const sourceDirs = repositoryConfig.source_dirs || ['apps/local', 'apps/cloud'];
+    const buildDirs = repositoryConfig.build_dirs || ['dist', 'build'];
     for (const srcDir of sourceDirs) {
       const fullSrc = resolve(projectRoot, srcDir);
       if (!existsSync(fullSrc)) continue;
