@@ -46,7 +46,7 @@ export default {
     }
 
     // Check for missing files/dependencies
-    const missing = await this.checkMissingFiles(projectRoot, files);
+    const missing = await this.checkMissingFiles(projectRoot, config);
     results.missingFiles.push(...missing);
 
     // Aggregate into final result
@@ -67,7 +67,7 @@ export default {
 
     // Determine severity based on issue types
     const criticalIssues = results.brokenReferences.filter(r => r.severity === 'critical').length;
-    const highIssues = results.debugCode.filter(r => r.severity === 'high').length;
+    const highIssues = results.debugCode.filter(r => r.severity === 'high').length + results.missingFiles.filter(r => r.severity === 'high').length;
     
     let severity = 'low';
     if (criticalIssues > 0) severity = 'critical';
@@ -129,29 +129,18 @@ export default {
   findDebugCode(content, filepath) {
     const issues = [];
     const lines = content.split('\n');
-    
     const debugPatterns = [
-      { pattern: /console\.log\(/g, name: 'console.log', severity: 'high' },
-      { pattern: /debugger;/g, name: 'debugger statement', severity: 'high' },
-      { pattern: /alert\(/g, name: 'alert()', severity: 'medium' },
-      { pattern: /debugger/g, name: 'debugger reference', severity: 'medium' }
+      { pattern: /console\.log\s*\(/, name: 'console.log', severity: 'high' },
+      { pattern: /\bdebugger\s*;?/, name: 'debugger statement', severity: 'high' },
+      { pattern: /\balert\s*\(/, name: 'alert()', severity: 'medium' }
     ];
-
     lines.forEach((line, index) => {
       for (const { pattern, name, severity } of debugPatterns) {
         if (pattern.test(line)) {
-          issues.push({
-            type: 'debug_code',
-            file: filepath,
-            line: index + 1,
-            name,
-            severity,
-            message: `Found ${name} on line ${index + 1}`
-          });
+          issues.push({ type: 'debug_code', file: filepath, line: index + 1, name, severity, message: `Found ${name} on line ${index + 1}` });
         }
       }
     });
-
     return issues;
   },
 
@@ -176,74 +165,39 @@ export default {
 
   async findBrokenReferences(content, filepath, projectRoot) {
     const issues = [];
-    const lines = content.split('\n');
-    
-    // Check script src attributes
+    const checkPath = async (target, index, message) => {
+      if (!target || target.startsWith('http') || target.startsWith('//') || target.startsWith('data:') || target.startsWith('blob:') || target.startsWith('#')) return;
+      const { resolve } = await import('path');
+      const { existsSync } = await import('fs');
+      const resolved = resolve(filepath, '..', target);
+      if (!existsSync(resolved)) {
+        issues.push({ type: 'broken_reference', file: filepath, line: index, severity: 'critical', message });
+      }
+    };
     const scriptSrcRegex = /<script[^>]+src=["']([^"']+)["']/g;
     let match;
     while ((match = scriptSrcRegex.exec(content)) !== null) {
-      const src = match[1];
-      if (src.startsWith('http') || src.startsWith('//')) continue; // External - handled separately
-      
-      const { join, resolve } = await import('path');
-      const { existsSync } = await import('fs');
-      const resolvedPath = resolve(filepath, '..', src);
-      
-      if (!existsSync(resolvedPath)) {
-        issues.push({
-          type: 'broken_reference',
-          file: filepath,
-          line: content.substring(0, match.index).split('\n').length,
-          severity: 'critical',
-          message: `Missing script file: ${src}`
-        });
-      }
+      await checkPath(match[1], content.substring(0, match.index).split('\n').length, `Missing script file: ${match[1]}`);
     }
-
-    // Check link href for CSS
     const linkHrefRegex = /<link[^>]+href=["']([^"']+)["']/g;
     while ((match = linkHrefRegex.exec(content)) !== null) {
-      const href = match[1];
-      if (href.startsWith('http') || href.startsWith('//') || href.startsWith('data:')) continue;
-      
-      const { resolve } = await import('path');
-      const { existsSync } = await import('fs');
-      const resolvedPath = resolve(filepath, '..', href);
-      
-      if (!existsSync(resolvedPath)) {
-        issues.push({
-          type: 'broken_reference',
-          file: filepath,
-          line: content.substring(0, match.index).split('\n').length,
-          severity: 'critical',
-          message: `Missing CSS/asset file: ${href}`
-        });
+      await checkPath(match[1], content.substring(0, match.index).split('\n').length, `Missing CSS/asset file: ${match[1]}`);
+    }
+    const source = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const importPatterns = [
+      /\bimport\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/g,
+      /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
+      /\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g
+    ];
+    const seen = new Set();
+    for (const pattern of importPatterns) {
+      while ((match = pattern.exec(source)) !== null) {
+        const target = match[1];
+        if (!target.startsWith('.') || seen.has(target)) continue;
+        seen.add(target);
+        await checkPath(target, source.substring(0, match.index).split('\n').length, `Missing import/require file: ${target}`);
       }
     }
-
-    // Check require/import statements
-    const importRegex = /(?:require|import)\s*\(?['"]([^'"]+)['"]\)?/g;
-    while ((match = importRegex.exec(content)) !== null) {
-      const modulePath = match[1];
-      if (modulePath.startsWith('.')) {
-        const { resolve } = await import('path');
-        const { existsSync } = await import('fs');
-        const resolvedPath = resolve(filepath, '..', modulePath);
-        
-        // Try with .js extension
-        const jsPath = resolvedPath.endsWith('.js') ? resolvedPath : `${resolvedPath}.js`;
-        if (!existsSync(resolvedPath) && !existsSync(jsPath)) {
-          issues.push({
-            type: 'broken_import',
-            file: filepath,
-            line: content.substring(0, match.index).split('\n').length,
-            severity: 'critical',
-            message: `Broken import/require: ${modulePath}`
-          });
-        }
-      }
-    }
-
     return issues;
   },
 
@@ -289,23 +243,23 @@ export default {
     return issues;
   },
 
-  async checkMissingFiles(projectRoot, existingFiles) {
+  async checkMissingFiles(projectRoot, config) {
     const issues = [];
-    // Check for common required files
-    const requiredFiles = ['index.html', 'manifest.json'];
-    const sourceDirs = ['apps/local', 'apps/cloud'];
-    
-    for (const dir of sourceDirs) {
-      for (const file of requiredFiles) {
-        const { resolve } = await import('path');
-        const { existsSync } = await import('fs');
-        const filepath = resolve(projectRoot, dir, file);
-        if (!existsSync(filepath)) {
-          // Not all dirs have all files - this is OK
-        }
+    const { resolve } = await import('path');
+    const { existsSync } = await import('fs');
+    for (const dir of config.repository.source_dirs || []) {
+      const filepath = resolve(projectRoot, dir);
+      if (!existsSync(filepath)) {
+        issues.push({ type: 'missing_source_directory', file: dir, line: 0, severity: 'high', message: `Configured source directory missing: ${dir}` });
       }
     }
-
+    for (const required of config.repository.required_files || []) {
+      const filepath = resolve(projectRoot, required);
+      if (!existsSync(filepath)) {
+        issues.push({ type: 'missing_required_file', file: required, line: 0, severity: 'high', message: `Required file missing: ${required}` });
+      }
+    }
     return issues;
   }
+
 };
