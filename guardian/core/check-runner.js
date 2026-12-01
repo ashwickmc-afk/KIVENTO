@@ -3,7 +3,7 @@
  * Executes individual checks and ensures they never lie about results
  */
 
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname, resolve, join, relative } from 'path';
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'fs';
 import { glob } from 'glob';
@@ -19,10 +19,10 @@ export class CheckRunner {
     this.projectRoot = projectRoot;
     this.safety = safety;
     this.checkModules = new Map();
-    this.loadCheckModules();
+    this.moduleLoadPromise = this.loadCheckModules();
   }
 
-  loadCheckModules() {
+  async loadCheckModules() {
     const checksDir = resolve(this.projectRoot, 'guardian/checks');
     if (!existsSync(checksDir)) return;
 
@@ -34,7 +34,7 @@ export class CheckRunner {
       const modulePath = join(checksDir, category, 'index.js');
       if (existsSync(modulePath)) {
         try {
-          const module = await import(`file://${modulePath}`);
+          const module = await import(pathToFileURL(modulePath).href);
           this.checkModules.set(category, module.default || module);
         } catch (err) {
           console.warn(chalk.yellow(`Warning: Could not load check module ${category}: ${err.message}`));
@@ -44,6 +44,7 @@ export class CheckRunner {
   }
 
   async runCheck(checkName) {
+    await this.moduleLoadPromise;
     const checkConfig = this.config.checks[checkName];
     if (!checkConfig) {
       throw new Error(`Unknown check: ${checkName}`);
