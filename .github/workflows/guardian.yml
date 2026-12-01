@@ -12,6 +12,7 @@ on:
 
 jobs:
   # Gate Guardian code and fixtures; OrderDesk scan runs separately as report-only.
+  # Required merge gate: dependency audit and Guardian unit/fixture tests.
   guardian-pr:
     if: github.event_name == 'pull_request'
     name: Guardian PR (read-only)
