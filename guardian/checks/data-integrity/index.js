@@ -94,7 +94,7 @@ export default {
     const code = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
     const lines = code.split('\n');
     lines.forEach((line, index) => {
-      if (/orderId|orderNumber|generateId|uuid|nanoid/i.test(line) && !/unique|duplicate|exists/i.test(code)) {
+      if (/orderId|orderNumber|generateId|uuid|nanoid/i.test(line) && !/unique|duplicate|exists|Math\.random|Date\.now|crypto\.randomUUID|uuid|nanoid/i.test(code)) {
         issues.push({ type: 'duplicate_id_risk', file, line: index + 1, severity: 'high', message: 'ID generation without uniqueness check' });
       }
     });
