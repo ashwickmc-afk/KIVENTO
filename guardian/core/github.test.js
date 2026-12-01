@@ -14,3 +14,15 @@ test('GitHub check conclusion succeeds only for all-pass nonempty results', () =
   assert.equal(integration.getConclusion([{ status: 'PASS', severity: 'low' }]), 'success');
   assert.equal(integration.getConclusion([]), 'neutral');
 });
+
+test('medium findings are neutral while high severity findings block', () => {
+  const integration = new GitHubIntegration({ repo: 'owner/repo', token_env: 'UNSET_TEST_TOKEN' });
+  const config = { severity: {
+    critical: { block_merge: true, exit_code: 2 },
+    high: { block_merge: true, exit_code: 1 },
+    medium: { block_merge: false, exit_code: 1 },
+    low: { block_merge: false, exit_code: 0 }
+  } };
+  assert.equal(integration.getConclusion([{ status: 'FAIL', severity: 'medium' }], config), 'neutral');
+  assert.equal(integration.getConclusion([{ status: 'FAIL', severity: 'high' }], config), 'failure');
+});
