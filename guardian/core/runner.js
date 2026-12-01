@@ -22,6 +22,7 @@ import { Reporter } from './reporter.js';
 import { GitHubIntegration } from './github.js';
 import { StateTracker } from './state.js';
 import { SafetyRules } from './safety.js';
+import { getGuardianExitCode } from './exit-code.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -285,11 +286,7 @@ class Guardian {
   }
 
   getExitCode() {
-    if (this.results.some(r => ['FAIL', 'ERROR'].includes(r.status) && r.severity === 'critical')) return 2;
-    if (this.results.some(r => ['FAIL', 'ERROR'].includes(r.status) && r.severity === 'high')) return 1;
-    if (this.results.some(r => ['FAIL', 'ERROR', 'UNKNOWN', 'NOT_TESTED', 'SKIPPED'].includes(r.status))) return 1;
-    if (this.selfValidationIncomplete || this.results.length === 0) return 1;
-    return 0;
+    return getGuardianExitCode(this.results, this.config, this.selfValidationIncomplete);
   }
 }
 
