@@ -41,11 +41,18 @@ export class SafetyRules {
    */
   enforceResult(result) {
     const allowedStatuses = ['PASS', 'FAIL', 'UNKNOWN', 'NOT_TESTED', 'ERROR', 'SKIPPED'];
+    const allowedSeverities = ['critical', 'high', 'medium', 'low'];
     if (!allowedStatuses.includes(result.status)) {
       this.recordViolation(result, 'valid_result_status', `Invalid status ${result.status}; changing to ERROR`);
       result.status = 'ERROR';
       result.severity = 'critical';
     }
+    if (!allowedSeverities.includes(result.severity)) {
+      this.recordViolation(result, 'valid_result_severity', `Invalid severity ${result.severity}; changing to critical`);
+      result.severity = 'critical';
+      result.status = 'ERROR';
+    }
+
     // Rule: No false PASS when check errors
     if (this.config.no_false_pass_on_error) {
       if (result.status === 'PASS' && result.error) {
