@@ -46,3 +46,16 @@ test('build script scan ignores dependency package manifests', async () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('source/build mismatch checker tolerates omitted config', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'guardian-build-defaults-'));
+  try {
+    mkdirSync(join(root, 'apps', 'local'), { recursive: true });
+    mkdirSync(join(root, 'apps', 'cloud'), { recursive: true });
+    writeFileSync(join(root, 'apps', 'local', 'index.html'), '<html/>');
+    writeFileSync(join(root, 'apps', 'cloud', 'index.html'), '<html/>');
+    assert.deepEqual(await buildIntegrity.checkSourceBuildMismatch(root, undefined), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
