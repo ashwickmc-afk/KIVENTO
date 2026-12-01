@@ -48,3 +48,17 @@ test('check module directory names normalize hyphens to config underscores', asy
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('missing critical check modules are not downgraded to medium severity', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'guardian-missing-module-'));
+  try {
+    const config = { checks: { critical_check: { enabled: true, critical: true, tier: 'P0' } } };
+    const safety = { enforceResult(result) { return result; } };
+    const runner = new CheckRunner(config, root, safety);
+    const result = await runner.runCheck('critical_check');
+    assert.equal(result.status, 'SKIPPED');
+    assert.equal(result.severity, 'critical');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
