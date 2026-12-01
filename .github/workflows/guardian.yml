@@ -27,6 +27,10 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
+      - name: Report tool versions
+        run: |
+          node --version
+          npm --version
       - name: Install Guardian dependencies
         run: |
           cd guardian
