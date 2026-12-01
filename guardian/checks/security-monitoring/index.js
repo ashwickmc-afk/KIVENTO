@@ -230,7 +230,7 @@ export default {
     const { resolve, join } = await import('path');
     
     // Check package.json for known vulnerable patterns
-    const packageFiles = await glob('**/package.json', { cwd: projectRoot, absolute: true });
+    const packageFiles = await glob('**/package.json', { cwd: projectRoot, absolute: true, ignore: ['**/node_modules/**', '**/fixtures/**', '**/archive/**', '**/guardian-reports/**'] });
     
     for (const file of packageFiles) {
       try {
