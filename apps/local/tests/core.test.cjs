@@ -26,7 +26,7 @@ test('CSV import derives amount from serialized items when AMOUNT is blank',()=>
 
 
 test('catalogue product normalization validates and rounds price',()=>{const p=Core.normalizeProduct({id:'p1',name:' Cake ',category:' bakery ',unit:' kg ',price:125.555,sku:'SKU1',createdAt:'2026-11-30T10:00:00Z',updatedAt:'2026-11-30T10:00:00Z'});assert.equal(p.name,'Cake');assert.equal(p.category,'bakery');assert.equal(p.unit,'kg');assert.equal(p.price,125.56);assert.equal(Core.normalizeProduct({id:'bad',name:'',price:2}),null);assert.equal(Core.normalizeProduct({id:'bad',name:'x',price:-1}),null)});
-test('catalogue product details are snapshotted in parsed order lines',()=>{const items=Core.parseOrderItems('Bread | 2 | 50 | loaf | p-22',{});assert.deepEqual(items,[{id:'',name:'Bread',quantity:2,unitPrice:50,unit:'loaf',productId:'p-22'}]);const order=Core.normalizeOrder({customer:'Test',items,amount:100});assert.equal(order.items[0].unit,'loaf');assert.equal(order.items[0].productId,'p-22')});
+test('catalogue product details are snapshotted in parsed order lines',()=>{const items=Core.parseOrderItems('Bread | 2 | 50 | loaf | p-22',{});assert.deepEqual(items,[{id:'',name:'Bread',quantity:2,unitPrice:50,unit:'loaf',productId:'p-22',lineDiscountType:'none',lineDiscountValue:0}]);const order=Core.normalizeOrder({customer:'Test',items,amount:100});assert.equal(order.items[0].unit,'loaf');assert.equal(order.items[0].productId,'p-22')});
 test('workspace product normalization filters invalid products and duplicate IDs',()=>{const ws=Core.normalizeWorkspace({products:[{id:'p',name:'First',price:10},{id:'p',name:'Duplicate',price:20},{id:'bad',name:'',price:3}]});assert.equal(ws.products.length,1);assert.equal(ws.products[0].name,'First')});
 
 
