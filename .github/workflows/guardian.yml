@@ -59,7 +59,15 @@ jobs:
       - name: Run Guardian unit tests
         run: |
           cd guardian
-          npm test
+          set -o pipefail
+          npm test | tee guardian-test-output.txt
+      - name: Upload Guardian test output
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: guardian-unit-test-output
+          path: guardian/guardian-test-output.txt
+          retention-days: 14
 
   guardian-manual-validation:
     if: github.event_name == 'workflow_dispatch'
