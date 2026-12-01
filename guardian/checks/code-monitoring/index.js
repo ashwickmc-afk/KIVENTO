@@ -260,11 +260,17 @@ export default {
   async findBrokenReferences(content, filepath, projectRoot) {
     const issues = [];
     const checkPath = async (target, index, message) => {
-      if (!target || target.startsWith('http') || target.startsWith('//') || target.startsWith('data:') || target.startsWith('blob:') || target.startsWith('#')) return;
-      const { resolve } = await import('path');
+      if (!target || /^(?:https?:|mailto:|tel:|data:|blob:|javascript:|\/\/|#)/i.test(target)) return;
+      const { resolve, dirname, relative, isAbsolute } = await import('path');
       const { existsSync } = await import('fs');
-      const resolved = resolve(filepath, '..', target);
-      if (!existsSync(resolved)) {
+      const cleanTarget = target.split(/[?#]/)[0];
+      const resolved = cleanTarget.startsWith('/')
+        ? resolve(projectRoot, cleanTarget.slice(1))
+        : resolve(dirname(filepath), cleanTarget);
+      const rel = relative(projectRoot, resolved);
+      if (rel.startsWith('..') || isAbsolute(rel)) {
+        issues.push({ type: 'unsafe_reference_path', file: filepath, line: index, severity: 'critical', message: `Reference escapes project root: ${target}` });
+      } else if (!existsSync(resolved)) {
         issues.push({ type: 'broken_reference', file: filepath, line: index, severity: 'critical', message });
       }
     };
