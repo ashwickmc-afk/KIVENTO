@@ -194,7 +194,8 @@ export default {
     lines.forEach((line, index) => {
       // Check for order total calculation
       if (/orderTotal|totalOrder|calculateTotal/i.test(line)) {
-        if (!content.includes('reduce') && !content.includes('sum') && !content.includes('aggregate')) {
+        const hasAccumulator = /\btotal\s*\+=|\btotal\s*=\s*total\s*\+|\bfor\s*(?:\(|\s)/.test(content);
+        if (!content.includes('reduce') && !content.includes('sum') && !content.includes('aggregate') && !hasAccumulator) {
           issues.push({
             type: 'order_total_risk',
             file, line: index + 1, severity: 'medium',
@@ -214,7 +215,9 @@ export default {
     
     lines.forEach((line, index) => {
       if (/profit|margin/i.test(line) && /-/.test(line)) {
-        if (!content.includes('Math.max') && !content.includes('Math.abs')) {
+        // A negative profit can be a valid business loss; validate numeric inputs instead of clamping profit.
+        const hasNumericInputValidation = content.includes('Number.isFinite') && /cost|sellingPrice/i.test(content);
+        if (!content.includes('Math.max') && !content.includes('Math.abs') && !hasNumericInputValidation) {
           issues.push({
             type: 'profit_negative_risk',
             file, line: index + 1, severity: 'low',
