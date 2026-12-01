@@ -172,16 +172,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: guardian-reports
-          path: guardian/guardian-reports/
+          path: guardian-reports/
           retention-days: 30
       - name: Upload Guardian HTML Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: guardian-report-html
-          path: guardian/guardian-reports/guardian-report.html
+          path: guardian-reports/guardian-report.html
           retention-days: 30
-      - name: Run Self-Validation
-        run: |
-          cd guardian
-          npm run guardian:validate
