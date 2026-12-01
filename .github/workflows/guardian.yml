@@ -29,6 +29,10 @@ jobs:
         run: |
           cd guardian
           npm install
+      - name: Run Guardian unit tests
+        run: |
+          cd guardian
+          npm test
       - name: Run Guardian CI checks (no GitHub write token)
         run: |
           cd guardian
@@ -38,6 +42,13 @@ jobs:
           GITHUB_REF: ${{ github.event.pull_request.head.ref }}
           GITHUB_EVENT_NAME: pull_request
           GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
+      - name: Upload PR Guardian Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardian-pr-reports
+          path: guardian/guardian-reports/
+          retention-days: 14
       - name: Run Self-Validation
         run: |
           cd guardian
@@ -67,6 +78,10 @@ jobs:
         run: |
           cd guardian
           npm install
+      - name: Run Guardian unit tests
+        run: |
+          cd guardian
+          npm test
       - name: Run Guardian
         run: |
           cd guardian
