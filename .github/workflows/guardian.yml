@@ -52,6 +52,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
+      checks: write
     steps:
       - name: Checkout trusted main
         uses: actions/checkout@v4
