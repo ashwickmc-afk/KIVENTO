@@ -16,7 +16,8 @@ test('exit code follows configured merge-blocking severity', () => {
   assert.equal(getGuardianExitCode([{ status: 'ERROR', severity: 'critical' }], policy), 2);
 });
 
-test('unverified results always fail closed', () => {
+test('empty runs and unverified results always fail closed', () => {
+  assert.equal(getGuardianExitCode([], policy), 1);
   for (const status of ['UNKNOWN', 'NOT_TESTED', 'SKIPPED']) {
     assert.equal(getGuardianExitCode([{ status, severity: 'low' }], policy), 1);
   }
