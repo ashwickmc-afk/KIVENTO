@@ -19,7 +19,7 @@ test('self-integrity syntax checker reports parse errors with line numbers', asy
 test('fixture discovery is not counted as executed validation', async () => {
   const result = await selfIntegrity.testAgainstFixtures('/unused', { self_validation: { fixtures_dir: 'guardian/fixtures' } });
   assert.equal(result.passed, 0);
-  assert.equal(result.failed, 0);
+  assert.equal(result.failed, 1);
   assert.equal(result.executed, false);
   assert.ok(result.reason);
 });
