@@ -22,6 +22,7 @@ const {chromium}=require('playwright');
   await page.waitForSelector('[data-product-edit]');
   assert.match(await page.locator('#productList').innerText(),/Tea/);
   await page.locator('#productsModal button[data-close]').last().click();
+  await page.locator('.nav button[data-page="orders"]').click();
   await page.locator('#addOrderBtn').click();
   await page.locator('#fCustomer').fill('Browser Test Customer');
   const option=page.locator('#fProductSelect option').filter({hasText:'Tea'}).first();
