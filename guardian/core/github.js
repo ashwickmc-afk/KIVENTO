@@ -325,44 +325,42 @@ export class GitHubIntegration {
   formatCheckRunOutput(results) {
     const failures = results.filter(r => r.status === 'FAIL' || r.status === 'ERROR');
     const unknowns = results.filter(r => r.status === 'UNKNOWN');
-    const notTested = results.filter(r => r.status === 'NOT_TESTED');
+    const notTested = results.filter(r => r.status === 'NOT_TESTED' || r.status === 'SKIPPED');
     const passes = results.filter(r => r.status === 'PASS');
-
     let summary = `**${passes.length} passed**, **${failures.length} failed**, **${unknowns.length} unknown**, **${notTested.length} not tested**`;
-    
     let text = '';
-    if (failures.length > 0) {
+    if (failures.length) {
       text += `## Failures (${failures.length})\n`;
-      for (const f of failures) {
-        text += `- **${f.name}** (${f.severity}): ${f.message}\n`;
-      }
+      for (const f of failures) text += `- **${f.name}** (${f.severity}): ${f.message}\n`;
       text += '\n';
     }
-    if (unknowns.length > 0) {
+    if (unknowns.length) {
       text += `## Unknown - Could Not Verify (${unknowns.length})\n`;
       text += '*UNKNOWN ≠ PASS. These checks could not complete verification.*\n';
-      for (const u of unknowns) {
-        text += `- **${u.name}**: ${u.message}\n`;
-      }
+      for (const u of unknowns) text += `- **${u.name}**: ${u.message}\n`;
       text += '\n';
     }
-
+    const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
+    const { relative, isAbsolute } = require('path');
     const annotations = [];
-    for (const r of failures) {
-      if (r.file && r.line) {
-        annotations.push({
-          path: r.file,
-          start_line: r.line,
-          end_line: r.endLine || r.line,
-          start_column: r.column || 1,
-          end_column: r.endColumn || 1,
-          annotation_level: r.severity === 'critical' ? 'failure' : 'warning',
-          message: r.message.slice(0, 255),
-          title: r.name
-        });
-      }
+    const findings = failures.flatMap(result => result.findings?.length ? result.findings : [result]);
+    for (const finding of findings) {
+      if (!finding.file || !Number.isInteger(finding.line) || finding.line < 1) continue;
+      const filePath = isAbsolute(finding.file) ? relative(workspace, finding.file) : finding.file;
+      const normalized = filePath.replace(/\\/g, '/');
+      if (normalized.startsWith('../') || normalized === '..') continue;
+      const severity = finding.severity || 'medium';
+      const annotation_level = severity === 'critical' || severity === 'high' ? 'failure' : severity === 'medium' ? 'warning' : 'notice';
+      const endLine = Number.isInteger(finding.endLine) && finding.endLine >= finding.line ? finding.endLine : finding.line;
+      annotations.push({
+        path: normalized,
+        start_line: finding.line,
+        end_line: endLine,
+        annotation_level,
+        message: String(finding.message || finding.name || 'Guardian finding').slice(0, 255),
+        title: String(finding.name || finding.type || 'Guardian finding').slice(0, 255)
+      });
     }
-
     return { summary, text, annotations };
   }
 }
