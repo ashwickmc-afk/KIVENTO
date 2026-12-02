@@ -107,7 +107,7 @@ export default {
     const totalIssues = issues.length;
     
     if (totalIssues === 0) {
-      const validationIncomplete = !results.moduleTests.run || fixtureResults.executed !== true;
+      const validationIncomplete = !results.moduleTests.run || fixtureResults.executed !== true || !results.reportAccuracy.verified || results.skippedChecks.verified !== true || results.scannerBlindSpots.verified !== true;
       if (validationIncomplete) {
         return {
           name: 'self_integrity',
@@ -118,6 +118,9 @@ export default {
             `Guardian files checked: ${guardianFiles.length}`,
             `Module test files found: ${results.moduleTests.found || 0}; executed: ${results.moduleTests.run}`,
             `Fixture execution: ${fixtureResults.executed ? 'EXECUTED' : 'NOT EXECUTED'}`,
+            `Report accuracy: ${results.reportAccuracy.verified ? 'VERIFIED' : 'NOT VERIFIED'}`,
+            `Skipped-check audit: ${results.skippedChecks.verified ? 'VERIFIED' : 'NOT IMPLEMENTED'}`,
+            `Scanner blind-spot audit: ${results.scannerBlindSpots.verified ? 'VERIFIED' : 'NOT IMPLEMENTED'}`,
             fixtureResults.reason || 'Fixture-based assertions are not implemented'
           ],
           remediation: 'Implement and execute module tests and fixture assertions before reporting self-integrity as PASS.',
