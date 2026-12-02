@@ -31,3 +31,21 @@ test('false-green discovery ignores node_modules and fixture tests', async () =>
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+
+test('test-file discovery never reports unexecuted tests as passing', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'guardian-no-false-pass-'));
+  try {
+    mkdirSync(join(root, 'tests'), { recursive: true });
+    writeFileSync(join(root, 'tests', 'local.test.js'), "test('local', () => { assert.equal(1, 1); });");
+    writeFileSync(join(root, 'tests', 'cloud.test.js'), "test('cloud', () => { assert.equal(1, 1); });");
+    writeFileSync(join(root, 'tests', 'regression.test.js'), "test('regression', () => { assert.equal(1, 1); });");
+    const result = await automatedTesting.run(root, {}, {});
+    assert.equal(result.status, 'NOT_TESTED');
+    assert.equal(result.confirmed, false);
+    assert.match(result.message, /Tests executed: 0/);
+    assert.ok(result.evidence.some(line => line.includes('DISCOVERED_NOT_EXECUTED')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
