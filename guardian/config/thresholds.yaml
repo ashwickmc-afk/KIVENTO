@@ -1,0 +1,111 @@
+# Guardian Thresholds Configuration
+# Risk thresholds for intelligent scanning and alerting
+
+# Change size thresholds
+change_size:
+  small: 50        # lines changed - lightweight scan
+  medium: 200      # lines changed - normal scan
+  large: 500       # lines changed - deep scan
+  massive: 1000    # lines changed - full scan + manual review
+
+# File sensitivity scores (higher = more sensitive)
+file_sensitivity:
+  financial: 100
+  payment: 100
+  money_book: 100
+  gst: 100
+  order: 90
+  customer: 80
+  data: 90
+  storage: 90
+  backup: 90
+  auth: 100
+  security: 100
+  crypto: 100
+  schema: 80
+  migration: 80
+  config: 60
+  ui: 30
+  docs: 10
+  test: 20
+
+# Component risk categories
+component_risk:
+  critical:
+    - financial_calculations
+    - payment_processing
+    - data_persistence
+    - backup_restore
+    - authentication
+    - authorization
+  
+  high:
+    - order_management
+    - customer_data
+    - gst_calculations
+    - profit_calculations
+    - money_book
+    - csv_import_export
+    - multi_tab_sync
+  
+  medium:
+    - ui_components
+    - reporting
+    - notifications
+    - settings
+    - themes
+  
+  low:
+    - documentation
+    - comments
+    - styling
+    - build_tooling
+
+# Test coverage thresholds
+test_coverage:
+  financial: 90      # % of financial functions must have tests
+  data: 85           # % of data functions must have tests
+  security: 80       # % of security functions must have tests
+  general: 70        # % of general functions must have tests
+  critical_paths: 100 # % of critical paths must have tests
+
+# Failure rate thresholds (for alerting)
+failure_rate:
+  critical: 0        # any critical failure = alert
+  high: 0.05         # 5% high failures = alert
+  medium: 0.10       # 10% medium failures = alert
+  unknown: 0.20      # 20% unknown = alert
+  not_tested: 0.30   # 30% not tested = alert
+
+# Trend thresholds
+trends:
+  health_degrading_days: 3     # health degrading for N days = alert
+  new_failures_threshold: 3    # N new failures in a row = alert
+  recurring_failure_threshold: 3 # same failure N times = alert
+  pass_rate_drop: 0.10         # 10% drop in pass rate = alert
+
+# Alert deduplication
+alerting:
+  deduplication_window_hours: 24
+  max_issues_per_check: 1
+  auto_close_on_recovery: true
+  recovery_confirmation_branch: "main"
+  spam_threshold_per_hour: 10
+
+# Self-validation requirements
+self_validation:
+  required_detections:
+    - financial_calculation_error
+    - data_corruption
+    - xss_vulnerability
+    - broken_import
+    - false_green_test
+  max_false_positives: 0
+  min_detection_rate: 1.0  # 100% detection required
+
+# Performance budgets
+performance:
+  max_check_duration_seconds: 60
+  max_total_duration_seconds: 300
+  max_memory_mb: 512
+  max_report_size_mb: 10

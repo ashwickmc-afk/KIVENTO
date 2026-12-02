@@ -1,0 +1,232 @@
+name: Guardian CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, guardian-bot]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  # Gate Guardian code and fixtures; OrderDesk scan runs separately as report-only.
+  # Required merge gate: dependency audit and Guardian unit/fixture tests.
+  guardian-pr:
+    if: github.event_name == 'pull_request'
+    name: Guardian PR (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Report tool versions
+        run: |
+          node --version
+          npm --version
+      - name: Install Guardian dependencies
+        run: |
+          cd guardian
+          npm install
+      - name: Capture dependency audit report
+        run: |
+          cd guardian
+          npm audit --json > guardian-dependency-audit.json || true
+          npm install --package-lock-only
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: guardian-dependency-audit-and-lock
+          path: |
+            guardian/guardian-dependency-audit.json
+            guardian/package-lock.json
+          retention-days: 14
+      - name: Enforce dependency audit
+        run: |
+          cd guardian
+          npm audit --audit-level=high
+      - name: Run Guardian unit tests
+        run: |
+          cd guardian
+          set -o pipefail
+          npm test | tee guardian-test-output.txt
+      - name: Upload Guardian test output
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: guardian-unit-test-output
+          path: guardian/guardian-test-output.txt
+          retention-days: 14
+
+  guardian-manual-validation:
+    if: github.event_name == 'workflow_dispatch'
+    name: Guardian Manual Validation (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout selected ref
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install Guardian dependencies
+        run: |
+          cd guardian
+          npm install
+      - name: Dependency audit
+        run: |
+          cd guardian
+          npm audit --audit-level=high
+      - name: Guardian tests
+        run: |
+          cd guardian
+          npm test
+
+  # Existing OrderDesk findings are report-only; this job audits the app, not Guardian itself.
+  guardian-app-scan:
+    if: github.event_name == 'pull_request'
+    name: Guardian app scan (report-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install Guardian dependencies
+        run: |
+          cd guardian
+          npm install
+      - name: Run Guardian application scan
+        continue-on-error: true
+        run: |
+          cd guardian
+          npm run guardian:ci
+        env:
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_REF: ${{ github.event.pull_request.head.ref }}
+          GITHUB_EVENT_NAME: pull_request
+          GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
+      - name: Upload application scan reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: guardian-pr-app-scan
+          path: guardian-reports/
+          retention-days: 14
+
+  guardian-branch-validation:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/guardian-bot'
+    name: Guardian Branch Validation (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Guardian branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install Guardian dependencies
+        run: |
+          cd guardian
+          npm install
+      - name: Run Guardian unit tests
+        run: |
+          cd guardian
+          npm test
+      - name: Run Guardian CI checks
+        run: |
+          cd guardian
+          npm run guardian:ci
+      - name: Upload branch Guardian reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: guardian-branch-reports
+          path: guardian-reports/
+          retention-days: 14
+
+
+  guardian-trusted:
+    if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    name: Guardian (trusted main)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      checks: write
+    steps:
+      - name: Checkout trusted main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install Guardian dependencies
+        run: |
+          cd guardian
+          npm install
+      - name: Run Guardian unit tests
+        run: |
+          cd guardian
+          npm test
+      - name: Run Guardian
+        run: |
+          cd guardian
+          npm run guardian:ci
+        env:
+          GUARDIAN_GITHUB_TOKEN: ${{ secrets.GUARDIAN_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GUARDIAN_GITHUB_TOKEN }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+      - name: Upload Guardian Reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: guardian-reports
+          path: guardian-reports/
+          retention-days: 30
+      - name: Upload Guardian HTML Report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: guardian-report-html
+          path: guardian-reports/guardian-report.html
+          retention-days: 30

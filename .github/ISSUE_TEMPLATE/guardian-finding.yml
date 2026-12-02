@@ -1,0 +1,60 @@
+name: Guardian Finding
+description: Auto-generated issue from Guardian CI/CD pipeline
+title: "[Guardian] {{check_name}} - {{severity}}"
+labels: ["guardian", "auto-generated"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Guardian Detection
+        
+        This issue was created automatically by the Guardian CI/CD pipeline.
+        
+        **Check:** `{{check_name}}`  
+        **Severity:** {{severity}}  
+        **Status:** {{status}}  
+        **Confirmed:** {{confirmed}}  
+        **Heuristic:** {{heuristic}}
+  
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Description of the issue detected
+      placeholder: Guardian detected...
+    validations:
+      required: true
+  
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Evidence supporting the finding
+      placeholder: |
+        - File: apps/local/orders.js:45
+        - Code: total += price * quantity
+        - Issue: No validation of price/quantity
+    validations:
+      required: true
+  
+  - type: textarea
+    id: remediation
+    attributes:
+      label: Suggested Remediation
+      description: How to fix this issue
+      placeholder: Add validation for price and quantity before calculation
+    validations:
+      required: true
+  
+  - type: markdown
+    attributes:
+      value: |
+        ---
+        
+        ### Context
+        - **Commit:** `{{commit_sha}}`
+        - **Branch:** `{{branch}}`
+        - **Run:** {{run_url}}
+        
+        *This issue will be closed automatically when the failure is resolved on main branch.*
+        *Guardian: Never lies about the health of OrderDesk.*
