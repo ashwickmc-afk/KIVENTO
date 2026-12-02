@@ -168,7 +168,6 @@ jobs:
         run: |
           cd guardian
           npm run guardian:ci
-        continue-on-error: true
       - name: Upload branch Guardian reports
         if: always()
         uses: actions/upload-artifact@v7.0.2
