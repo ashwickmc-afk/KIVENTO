@@ -102,29 +102,29 @@ export default {
     else if (missingCount > 0) severity = 'medium';
 
     const message = [
-      `Tests run: ${totalTests}, Failed: ${totalFailures}`,
+      `Tests executed: ${totalTests}, Failed: ${totalFailures}`,
       missingCount > 0 ? `Missing suites: ${missingCount}` : '',
       falsePassCount > 0 ? `False passes detected: ${falsePassCount}` : ''
     ].filter(Boolean).join('; ');
 
     return {
       name: 'automated_testing',
-      status: severity === 'low' ? 'PASS' : 'FAIL',
+      status: totalTests === 0 ? 'NOT_TESTED' : severity === 'low' ? 'PASS' : 'FAIL',
       severity,
       message,
       evidence: [
-        `Local: ${results.localTests.run ? 'RUN' : 'MISSING'} (${results.localTests.passed}p/${results.localTests.failed}f)`,
-        `Cloud: ${results.cloudTests.run ? 'RUN' : 'MISSING'}`,
-        `Regression: ${results.regressionTests.run ? 'RUN' : 'MISSING'}`,
-        `Integration: ${results.integrationTests.run ? 'RUN' : 'MISSING'}`,
-        `Smoke: ${results.browserSmokeTests.run ? 'RUN' : 'MISSING'}`,
-        `Financial flows: ${results.financialFlowTests.run ? 'RUN' : 'MISSING'}`,
-        `Backup/restore: ${results.backupRestoreTests.run ? 'RUN' : 'MISSING'}`,
-        `Edge cases: ${results.edgeCaseTests.run ? 'RUN' : 'MISSING'}`,
-        `Failure cases: ${results.failureCaseTests.run ? 'RUN' : 'MISSING'}`
+        `Local: ${results.localTests.run ? 'DISCOVERED_NOT_EXECUTED' : 'MISSING'}`,
+        `Cloud: ${results.cloudTests.run ? 'DISCOVERED_NOT_EXECUTED' : 'MISSING'}`,
+        `Regression: ${results.regressionTests.run ? 'DISCOVERED_NOT_EXECUTED' : 'MISSING'}`,
+        `Integration: ${results.integrationTests.run ? 'DISCOVERED_NOT_EXECUTED' : 'MISSING'}`,
+        `Smoke: ${results.browserSmokeTests.run ? 'DISCOVERED_NOT_EXECUTED' : 'MISSING'}`,
+        `Financial flows: ${results.financialFlowTests.run ? 'DISCOVERED_NOT_EXECUTED' : 'MISSING'}`,
+        `Backup/restore: ${results.backupRestoreTests.run ? 'DISCOVERED_NOT_EXECUTED' : 'MISSING'}`,
+        `Edge cases: ${results.edgeCaseTests.run ? 'DISCOVERED_NOT_EXECUTED' : 'MISSING'}`,
+        `Failure cases: ${results.failureCaseTests.run ? 'DISCOVERED_NOT_EXECUTED' : 'MISSING'}`
       ],
-      remediation: 'Add missing test suites and fix failing tests. Investigate false passes.',
-      confirmed: totalTests > 0,
+      remediation: totalTests === 0 ? 'Test files were only discovered, not executed. Add a safe, explicit test-runner integration before this check can report PASS.' : 'Add missing test suites and fix failing tests. Investigate false passes.',
+      confirmed: false,
       heuristic: true
     };
   },
@@ -164,13 +164,13 @@ export default {
         try {
           const content = readFileSync(f, 'utf8');
           if (/local|Local|indexedDB|localStorage/i.test(content)) {
-            return { run: true, passed: 1, failed: 0 };
+            return { run: true, passed: 0, failed: 0 };
           }
         } catch {}
       }
       return { run: false, passed: 0, failed: 0 };
     }
-    return { run: true, passed: testFiles.length, failed: 0 };
+    return { run: true, passed: 0, failed: 0 };
   },
 
   async checkCloudTests(projectRoot, testDirs) {
@@ -184,13 +184,13 @@ export default {
         try {
           const content = readFileSync(f, 'utf8');
           if (/supabase|Supabase|cloud|Cloud/i.test(content)) {
-            return { run: true, passed: 1, failed: 0 };
+            return { run: true, passed: 0, failed: 0 };
           }
         } catch {}
       }
       return { run: false, passed: 0, failed: 0 };
     }
-    return { run: true, passed: testFiles.length, failed: 0 };
+    return { run: true, passed: 0, failed: 0 };
   },
 
   async checkRegressionSuite(projectRoot, testDirs) {
@@ -204,13 +204,13 @@ export default {
         try {
           const content = readFileSync(f, 'utf8');
           if (/regression|Regression/i.test(content)) {
-            return { run: true, passed: 1, failed: 0 };
+            return { run: true, passed: 0, failed: 0 };
           }
         } catch {}
       }
       return { run: false, passed: 0, failed: 0 };
     }
-    return { run: true, passed: testFiles.length, failed: 0 };
+    return { run: true, passed: 0, failed: 0 };
   },
 
   async checkIntegrationTests(projectRoot, testDirs) {
@@ -224,13 +224,13 @@ export default {
         try {
           const content = readFileSync(f, 'utf8');
           if (/integration|Integration/i.test(content)) {
-            return { run: true, passed: 1, failed: 0 };
+            return { run: true, passed: 0, failed: 0 };
           }
         } catch {}
       }
       return { run: false, passed: 0, failed: 0 };
     }
-    return { run: true, passed: testFiles.length, failed: 0 };
+    return { run: true, passed: 0, failed: 0 };
   },
 
   async checkSmokeTests(projectRoot, testDirs) {
@@ -244,13 +244,13 @@ export default {
         try {
           const content = readFileSync(f, 'utf8');
           if (/playwright|cypress|puppeteer|smoke|Smoke/i.test(content)) {
-            return { run: true, passed: 1, failed: 0 };
+            return { run: true, passed: 0, failed: 0 };
           }
         } catch {}
       }
       return { run: false, passed: 0, failed: 0 };
     }
-    return { run: true, passed: testFiles.length, failed: 0 };
+    return { run: true, passed: 0, failed: 0 };
   },
 
   async checkFinancialFlowTests(projectRoot, testDirs) {
@@ -268,7 +268,7 @@ export default {
         }
       } catch {}
     }
-    return { run: found, passed: found ? 1 : 0, failed: 0 };
+    return { run: found, passed: 0, failed: 0 };
   },
 
   async checkBackupRestoreTests(projectRoot, testDirs) {
@@ -286,7 +286,7 @@ export default {
         }
       } catch {}
     }
-    return { run: found, passed: found ? 1 : 0, failed: 0 };
+    return { run: found, passed: 0, failed: 0 };
   },
 
   async checkEdgeCaseTests(projectRoot, testDirs) {
@@ -304,7 +304,7 @@ export default {
         }
       } catch {}
     }
-    return { run: found, passed: found ? 1 : 0, failed: 0 };
+    return { run: found, passed: 0, failed: 0 };
   },
 
   async checkFailureCaseTests(projectRoot, testDirs) {
@@ -322,7 +322,7 @@ export default {
         }
       } catch {}
     }
-    return { run: found, passed: found ? 1 : 0, failed: 0 };
+    return { run: found, passed: 0, failed: 0 };
   },
 
   scanFalseGreenContent(content, file = 'unknown') {
