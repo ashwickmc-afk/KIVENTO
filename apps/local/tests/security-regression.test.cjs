@@ -29,8 +29,8 @@ test('Cloud UI escapes recent order item text and excludes cancelled orders from
 
 test('Cloud migration limits oversized workspaces and snapshots', () => {
   const migration = fs.readFileSync(path.join(root, 'apps/cloud/supabase/migrations/202611280001_workspace_size_limits.sql'), 'utf8');
-  assert.match(migration, /kivento_workspaces_data_size_limit/);
-  assert.match(migration, /kivento_backups_data_size_limit/);
+  assert.match(migration, /orderdesk_workspaces_data_size_limit/);
+  assert.match(migration, /orderdesk_backups_data_size_limit/);
   assert.match(migration, /5242880/);
   assert.match(migration, /WORKSPACE_TOO_LARGE/);
 });
