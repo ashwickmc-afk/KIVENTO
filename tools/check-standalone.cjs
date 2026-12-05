@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'Kivento.html'), 'utf8')
 assert.ok(html.includes('<title>Kivento v0.7.1 — Simple business workspace</title>'));
 assert.ok(html.includes('id="page-gst"'));
 assert.ok(html.includes('GST calculator'), 'standalone file must include the GST calculator UI');
-assert.ok(html.includes('KiventoCore'), 'standalone file must include the tested data model module');
+assert.ok(html.includes('OrderDeskCore'), 'standalone file must include the preserved data model compatibility module');
 assert.ok(html.includes('id="fItems"'), 'standalone file must include multi-item order UI');
 assert.ok(html.includes('id="moneyMonth"'), 'standalone file must include Money Book month filter');
 assert.ok(html.includes('id="fPaymentHistory"'), 'standalone file must include dated payment history');
