@@ -10,13 +10,13 @@
 
 A lightweight order and money-management workspace for independent small-business owners. Organise orders, customers, delivery dates, payments and everyday business records—without complicated software.
 
-[**⬇️ Download Kivento — free**](https://github.com/ashwickmc-afk/kivento-local/archive/refs/heads/main.zip?download=1)
+[**⬇️ Download Kivento — free**](https://github.com/ashwickmc-afk/kivento/archive/refs/heads/main.zip?download=1)
 
-[Quick setup](docs/SETUP.md) · [Features](#features) · [Choose an edition](#choose-your-edition) · [Versions](#versions-and-project-history) · [Report a bug](https://github.com/ashwickmc-afk/kivento-local/issues/new/choose)
+[Quick setup](docs/SETUP.md) · [Features](#features) · [Choose an edition](#choose-your-edition) · [Versions](#versions-and-project-history) · [Report a bug](https://github.com/ashwickmc-afk/kivento/issues/new/choose)
 
 <sub>Local edition · No account · No installation · Data stored on your device</sub>
 
-[![CI](https://github.com/ashwickmc-afk/kivento-local/actions/workflows/tests.yml/badge.svg)](https://github.com/ashwickmc-afk/kivento-local/actions/workflows/tests.yml)
+[![CI](https://github.com/ashwickmc-afk/kivento/actions/workflows/tests.yml/badge.svg)](https://github.com/ashwickmc-afk/kivento/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Made for small businesses](https://img.shields.io/badge/Made%20for-small%20businesses-315B43)](#who-its-for)
 
@@ -162,7 +162,7 @@ Cloud remains a **beta** and has not been verified against your live Supabase pr
 
 ## Feedback and testing
 
-Bug report, confusing workflow or idea? **[Open an issue](https://github.com/ashwickmc-afk/kivento-local/issues/new/choose).**
+Bug report, confusing workflow or idea? **[Open an issue](https://github.com/ashwickmc-afk/kivento/issues/new/choose).**
 
 When reporting an issue, use fictional sample data. Never include real customer names, phone numbers, financial records, passwords, API keys or other sensitive information.
 
