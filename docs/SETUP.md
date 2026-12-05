@@ -4,7 +4,7 @@
 
 ## Download the project
 
-Use the [direct GitHub source ZIP download](https://github.com/ashwickmc-afk/kivento-local/archive/refs/heads/main.zip?download=1). Extract it before running the app.
+Use the [direct GitHub source ZIP download](https://github.com/ashwickmc-afk/kivento/archive/refs/heads/main.zip?download=1). Extract it before running the app.
 
 - Recommended no-login app: `apps/local`
 - Optional Cloud beta: `apps/cloud`
@@ -39,7 +39,7 @@ Cloud is more advanced. It needs a Supabase project, one-time database setup and
 1. Create a Supabase project.
 2. Open the SQL Editor.
 3. Run every SQL file in `apps/cloud/supabase/migrations/` in filename order. This creates the schema and applies the workspace/backup size limits.
-4. Confirm `kivento_workspaces` and `kivento_backups` exist, Row Level Security (RLS) is enabled, and the `kivento_save_workspace(jsonb, bigint)` RPC exists.
+4. Confirm `orderdesk_workspaces` and `orderdesk_backups` exist, Row Level Security (RLS) is enabled, and the `orderdesk_save_workspace(jsonb, bigint)` RPC exists.
 
 ### 2. Configure authentication
 
@@ -54,7 +54,7 @@ Cloud is more advanced. It needs a Supabase project, one-time database setup and
 2. Copy `cloud-config.example.js` and name the copy `cloud-config.js`.
 3. Enter only the Supabase project URL and the **publishable** key (or legacy anon key):
    ```js
-   window.KIVENTO_CLOUD_CONFIG = {
+   window.ORDERDESK_CLOUD_CONFIG = {
      supabaseUrl: 'https://YOUR_PROJECT.supabase.co',
      publishableKey: 'YOUR_SUPABASE_PUBLISHABLE_KEY'
    };

@@ -7,7 +7,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-URL = "https://github.com/ashwickmc-afk/kivento-local/archive/refs/heads/main.zip"
+URL = "https://github.com/ashwickmc-afk/kivento/archive/refs/heads/main.zip"
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)

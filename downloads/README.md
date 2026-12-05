@@ -2,7 +2,7 @@
 
 ## Direct download
 
-[**Download the complete Kivento source ZIP from GitHub**](https://github.com/ashwickmc-afk/kivento-local/archive/refs/heads/main.zip?download=1)
+[**Download the complete Kivento source ZIP from GitHub**](https://github.com/ashwickmc-afk/kivento/archive/refs/heads/main.zip?download=1)
 
 This download includes:
 
