@@ -57,7 +57,7 @@ Kivento is a simple workspace for small businesses to organise orders, items, de
 
 Download, extract and open `Kivento.html`. Local records stay in your browser on your device, so back up regularly.
 
-**Try it:** https://github.com/ashwickmc-afk/kivento-local
+**Try it:** https://github.com/ashwickmc-afk/kivento
 
 I'm looking for feedback from small-business owners. What would make this genuinely useful in your daily work?
 
@@ -69,7 +69,7 @@ Kivento helps organise customers, multiple items, payment history, balances and 
 
 It's free to try. The Local version doesn't require an account or complicated setup.
 
-Download: https://github.com/ashwickmc-afk/kivento-local
+Download: https://github.com/ashwickmc-afk/kivento
 
 ### Builder post
 
@@ -79,7 +79,7 @@ It helps organise orders, item lines, payment history, delivery dates, customer 
 
 I'm looking for a few small-business owners to test with fictional records and share honest feedback. I want to improve real workflows instead of adding features just to make the feature list longer.
 
-Project: https://github.com/ashwickmc-afk/kivento-local
+Project: https://github.com/ashwickmc-afk/kivento
 
 ## Carousel outline
 
