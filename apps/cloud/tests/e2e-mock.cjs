@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
     page.on('pageerror', e => errors.push(e.message));
 
     await page.addInitScript(() => {
-      window.KIVENTO_CLOUD_CONFIG = {
+      window.ORDERDESK_CLOUD_CONFIG = {
         supabaseUrl: 'https://mock.supabase.co',
         publishableKey: 'sb_publishable_test_key_1234567890'
       };
@@ -40,8 +40,8 @@ const { chromium } = require('playwright');
       if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
       if (url.includes('/auth/v1/token')) return json({ access_token: 'access', refresh_token: 'refresh', expires_in: 3600, user });
       if (url.includes('/auth/v1/user')) return json(user);
-      if (url.includes('kivento_workspaces') && method === 'GET') return json(srv.row ? [srv.row] : []);
-      if (url.includes('rpc/kivento_save_workspace')) {
+      if (url.includes('orderdesk_workspaces') && method === 'GET') return json(srv.row ? [srv.row] : []);
+      if (url.includes('rpc/orderdesk_save_workspace')) {
         const body = JSON.parse(req.postData() || '{}');
         if (body.p_expected_revision !== srv.rev) return json({ message: 'revision mismatch' }, 409);
         srv.rev++;
@@ -70,8 +70,8 @@ const { chromium } = require('playwright');
     assert.equal(await page.locator('#cloudAuthScreen').isVisible(), false, 'hidden auth overlay must not block the app');
 
     const session = await page.evaluate(() => ({
-      inSessionStorage: !!sessionStorage.getItem('kivento_cloud_session_v6'),
-      inLocalStorage: !!localStorage.getItem('kivento_cloud_session_v6')
+      inSessionStorage: !!sessionStorage.getItem('orderdesk_cloud_session_v6'),
+      inLocalStorage: !!localStorage.getItem('orderdesk_cloud_session_v6')
     }));
     assert.deepEqual(session, { inSessionStorage: true, inLocalStorage: false }, 'session should be sessionStorage-only');
 

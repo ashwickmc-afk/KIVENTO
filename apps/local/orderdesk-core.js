@@ -1,4 +1,4 @@
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.KiventoCore=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.OrderDeskCore=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const validISODate=value=>{const s=String(value??'');if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return '';const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s?s:''};
 const validTimestamp=(value,fallback=new Date().toISOString())=>typeof value==='string'&&Number.isFinite(Date.parse(value))?value:fallback;
