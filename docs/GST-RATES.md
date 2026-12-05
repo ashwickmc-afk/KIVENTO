@@ -1,6 +1,6 @@
 # GST calculator references
 
-OrderDesk's GST calculator is an arithmetic aid. It does not provide GST rate classification or tax advice.
+Kivento's GST calculator is an arithmetic aid. It does not provide GST rate classification or tax advice.
 
 The correct treatment can depend on the goods/service, HSN/SAC classification, exemptions/notifications, place and type of supply, and date of supply. Rate presets are shortcuts only; they do not imply every product belongs in those slabs.
 

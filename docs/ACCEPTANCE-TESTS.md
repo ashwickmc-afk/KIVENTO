@@ -1,4 +1,4 @@
-# OrderDesk v0.7.2 — Manual Acceptance Test Checklist
+# Kivento v0.7.2 — Manual Acceptance Test Checklist
 
 **Status:** Pre-release testing required  
 **Target:** Local Edition first; Cloud checks are separate  
@@ -8,7 +8,7 @@
 **Commit tested:**  
 
 ## Before testing
-- [ ] Download or clone the current `main` build and open `OrderDesk.html` in a supported browser.
+- [ ] Download or clone the current `main` build and open `Kivento.html` in a supported browser.
 - [ ] Use disposable test data only. Do not test destructive actions on real business records.
 - [ ] Export a backup before testing restore or Clear Data.
 - [ ] Record failures with the exact steps, expected result, actual result, and screenshots (hide private/customer data).
@@ -53,7 +53,7 @@
 - [ ] Backup reminder behavior is reasonable and dismissible.
 
 ### 6. Multi-tab behavior
-- [ ] Open OrderDesk in two tabs.
+- [ ] Open Kivento in two tabs.
 - [ ] Make a change in tab A; tab B does not silently overwrite it.
 - [ ] Check any conflict/reload notice and verify the latest data after refresh.
 

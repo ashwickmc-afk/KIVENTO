@@ -1,10 +1,10 @@
-# OrderDesk setup guide
+# Kivento setup guide
 
 **Start with Local unless you specifically need cross-device cloud synchronisation.** Both editions are for the business owner; customers do not need accounts.
 
 ## Download the project
 
-Use the [direct GitHub source ZIP download](https://github.com/ashwickmc-afk/orderdesk-local/archive/refs/heads/main.zip?download=1). Extract it before running the app.
+Use the [direct GitHub source ZIP download](https://github.com/ashwickmc-afk/kivento-local/archive/refs/heads/main.zip?download=1). Extract it before running the app.
 
 - Recommended no-login app: `apps/local`
 - Optional Cloud beta: `apps/cloud`
@@ -15,14 +15,14 @@ Use the [direct GitHub source ZIP download](https://github.com/ashwickmc-afk/ord
 1. Download the ZIP from the repository's main README.
 2. Extract the ZIP.
 3. Open the extracted folder.
-4. Double-click **`OrderDesk.html`**.
-5. OrderDesk opens in your default browser. Start using it.
+4. Double-click **`Kivento.html`**.
+5. Kivento opens in your default browser. Start using it.
 
-You do not need Python, Node.js, a command prompt, an installation wizard or an account. The single `OrderDesk.html` file contains the Local app and GST calculator.
+You do not need Python, Node.js, a command prompt, an installation wizard or an account. The single `Kivento.html` file contains the Local app and GST calculator.
 
 ### Browser and data
 
-Use a recent Chrome, Edge, Firefox or Safari browser. OrderDesk saves records in browser storage on the current device. Local-file storage behaviour varies between browsers and may be blocked by privacy settings. The app displays a warning if it cannot save.
+Use a recent Chrome, Edge, Firefox or Safari browser. Kivento saves records in browser storage on the current device. Local-file storage behaviour varies between browsers and may be blocked by privacy settings. The app displays a warning if it cannot save.
 
 Use **Backup** regularly. To transfer data from an older copy or to another device, use **Backup** in the old copy, then **Restore** in the new one. The Local edition does not sync automatically between devices.
 
@@ -39,7 +39,7 @@ Cloud is more advanced. It needs a Supabase project, one-time database setup and
 1. Create a Supabase project.
 2. Open the SQL Editor.
 3. Run every SQL file in `apps/cloud/supabase/migrations/` in filename order. This creates the schema and applies the workspace/backup size limits.
-4. Confirm `orderdesk_workspaces` and `orderdesk_backups` exist, Row Level Security (RLS) is enabled, and the `orderdesk_save_workspace(jsonb, bigint)` RPC exists.
+4. Confirm `kivento_workspaces` and `kivento_backups` exist, Row Level Security (RLS) is enabled, and the `kivento_save_workspace(jsonb, bigint)` RPC exists.
 
 ### 2. Configure authentication
 
@@ -54,7 +54,7 @@ Cloud is more advanced. It needs a Supabase project, one-time database setup and
 2. Copy `cloud-config.example.js` and name the copy `cloud-config.js`.
 3. Enter only the Supabase project URL and the **publishable** key (or legacy anon key):
    ```js
-   window.ORDERDESK_CLOUD_CONFIG = {
+   window.KIVENTO_CLOUD_CONFIG = {
      supabaseUrl: 'https://YOUR_PROJECT.supabase.co',
      publishableKey: 'YOUR_SUPABASE_PUBLISHABLE_KEY'
    };

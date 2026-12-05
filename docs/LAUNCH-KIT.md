@@ -1,16 +1,16 @@
-# OrderDesk launch kit
+# Kivento launch kit
 
 A small campaign toolkit for promoting the product honestly. Share only in communities whose rules permit promotion; avoid spam and unsolicited direct messages.
 
 ## Positioning
 
-**One-line:** OrderDesk helps small business owners organise orders, payments, delivery dates and business money in a simple local workspace.
+**One-line:** Kivento helps small business owners organise orders, payments, delivery dates and business money in a simple local workspace.
 
 **First audience:** home bakers and home-food/tiffin sellers.
 
 **Core line:** Less order chaos. More organised business.
 
-**Call to action:** Download the ZIP, extract it, and open `OrderDesk.html`.
+**Call to action:** Download the ZIP, extract it, and open `Kivento.html`.
 
 ## 30-second screen demo
 
@@ -24,7 +24,7 @@ Use fictional sample records only; ensure no real customer information is visibl
 | 13–18s | Payment history | “Track part-payments and what is still due.” |
 | 18–23s | Money Book | “Order payments flow into your Money Book.” |
 | 23–27s | Calculators | “Quick pricing and GST arithmetic.” |
-| 27–30s | End card | “OrderDesk. Free Local edition. Download link in profile.” |
+| 27–30s | End card | “Kivento. Free Local edition. Download link in profile.” |
 
 Don't claim auto-sending WhatsApp messages, Local cloud-sync, statutory accounting or tax advice.
 
@@ -46,7 +46,7 @@ Don't claim auto-sending WhatsApp messages, Local cloud-sync, statutory accounti
 
 Still managing customer orders through chats, notebooks and memory?
 
-OrderDesk is a simple workspace for small businesses to organise orders, items, delivery dates, payment history and business income/expenses.
+Kivento is a simple workspace for small businesses to organise orders, items, delivery dates, payment history and business income/expenses.
 
 - Multiple items per order
 - Partial payments and balances
@@ -55,9 +55,9 @@ OrderDesk is a simple workspace for small businesses to organise orders, items, 
 - GST arithmetic tool
 - Local edition—no account or complex setup
 
-Download, extract and open `OrderDesk.html`. Local records stay in your browser on your device, so back up regularly.
+Download, extract and open `Kivento.html`. Local records stay in your browser on your device, so back up regularly.
 
-**Try it:** https://github.com/ashwickmc-afk/orderdesk-local
+**Try it:** https://github.com/ashwickmc-afk/kivento-local
 
 I'm looking for feedback from small-business owners. What would make this genuinely useful in your daily work?
 
@@ -65,21 +65,21 @@ I'm looking for feedback from small-business owners. What would make this genuin
 
 Home bakers: custom orders, delivery dates and partial payments can become hard to track when everything is spread across chats.
 
-OrderDesk helps organise customers, multiple items, payment history, balances and follow-up drafts in one workspace.
+Kivento helps organise customers, multiple items, payment history, balances and follow-up drafts in one workspace.
 
 It's free to try. The Local version doesn't require an account or complicated setup.
 
-Download: https://github.com/ashwickmc-afk/orderdesk-local
+Download: https://github.com/ashwickmc-afk/kivento-local
 
 ### Builder post
 
-I built OrderDesk as a small practical project: a lightweight workspace for independent business owners.
+I built Kivento as a small practical project: a lightweight workspace for independent business owners.
 
 It helps organise orders, item lines, payment history, delivery dates, customer balances and a Money Book, with pricing and GST arithmetic tools.
 
 I'm looking for a few small-business owners to test with fictional records and share honest feedback. I want to improve real workflows instead of adding features just to make the feature list longer.
 
-Project: https://github.com/ashwickmc-afk/orderdesk-local
+Project: https://github.com/ashwickmc-afk/kivento-local
 
 ## Carousel outline
 
@@ -88,7 +88,7 @@ Project: https://github.com/ashwickmc-afk/orderdesk-local
 3. “Did they pay in full?” — payment history
 4. “How much is still pending?” — balance
 5. “Where does the money go?” — Money Book
-6. “Meet OrderDesk” — demo and download CTA
+6. “Meet Kivento” — demo and download CTA
 
 ## Ask first testers
 
