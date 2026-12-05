@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/orderdesk-logo.svg" alt="OrderDesk logo" width="300">
+<img src="assets/kivento-logo.svg" alt="Kivento logo" width="300">
 
-# OrderDesk
+# Kivento
 
 ### Less order chaos. More organised business.
 
@@ -10,13 +10,13 @@
 
 A lightweight order and money-management workspace for independent small-business owners. Organise orders, customers, delivery dates, payments and everyday business records—without complicated software.
 
-[**⬇️ Download OrderDesk — free**](https://github.com/ashwickmc-afk/orderdesk-local/archive/refs/heads/main.zip?download=1)
+[**⬇️ Download Kivento — free**](https://github.com/ashwickmc-afk/kivento-local/archive/refs/heads/main.zip?download=1)
 
-[Quick setup](docs/SETUP.md) · [Features](#features) · [Choose an edition](#choose-your-edition) · [Versions](#versions-and-project-history) · [Report a bug](https://github.com/ashwickmc-afk/orderdesk-local/issues/new/choose)
+[Quick setup](docs/SETUP.md) · [Features](#features) · [Choose an edition](#choose-your-edition) · [Versions](#versions-and-project-history) · [Report a bug](https://github.com/ashwickmc-afk/kivento-local/issues/new/choose)
 
 <sub>Local edition · No account · No installation · Data stored on your device</sub>
 
-[![CI](https://github.com/ashwickmc-afk/orderdesk-local/actions/workflows/tests.yml/badge.svg)](https://github.com/ashwickmc-afk/orderdesk-local/actions/workflows/tests.yml)
+[![CI](https://github.com/ashwickmc-afk/kivento-local/actions/workflows/tests.yml/badge.svg)](https://github.com/ashwickmc-afk/kivento-local/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Made for small businesses](https://img.shields.io/badge/Made%20for-small%20businesses-315B43)](#who-its-for)
 
@@ -26,7 +26,7 @@ A lightweight order and money-management workspace for independent small-busines
 
 ## At a glance
 
-| | OrderDesk Local |
+| | Kivento Local |
 |---|---|
 | **Price** | Free and open source |
 | **Sign-up** | Not required |
@@ -38,9 +38,9 @@ A lightweight order and money-management workspace for independent small-busines
 
 > **Recommended:** Start with Local. The optional Cloud edition is a beta for owners who specifically need cross-device sync and are comfortable with the setup.
 
-## Why OrderDesk?
+## Why Kivento?
 
-Small businesses often manage orders through WhatsApp chats, notebooks and scattered spreadsheets. OrderDesk brings everyday essentials into one focused workspace—without turning simple tasks into a complicated accounting system.
+Small businesses often manage orders through WhatsApp chats, notebooks and scattered spreadsheets. Kivento brings everyday essentials into one focused workspace—without turning simple tasks into a complicated accounting system.
 
 It follows five principles:
 
@@ -52,7 +52,7 @@ It follows five principles:
 
 ## Who it's for
 
-OrderDesk is designed for independent businesses and solo operators:
+Kivento is designed for independent businesses and solo operators:
 
 - 🧁 **Home bakers** — custom orders, delivery dates and payment tracking.
 - 🍱 **Tiffin and home-food sellers** — organise daily or recurring orders.
@@ -66,7 +66,7 @@ OrderDesk is designed for independent businesses and solo operators:
 1. Download the ZIP using the button above.
 2. Extract the ZIP.
 3. Open the extracted folder.
-4. Double-click **`OrderDesk.html`**.
+4. Double-click **`Kivento.html`**.
 5. The app opens in your browser. Start adding records.
 
 Use a recent Chrome, Edge, Firefox or Safari browser. The Local app can work offline after download.
@@ -93,7 +93,7 @@ Detailed browser notes and mobile options: **[Setup guide](docs/SETUP.md)**.
 
 **Avoid double-entry:** Order payments are automatically represented in Money Book income. Do not manually enter the same order payment again.
 
-OrderDesk is a lightweight record-keeping tool—not a complete accounting, inventory, billing, payroll or tax-filing system.
+Kivento is a lightweight record-keeping tool—not a complete accounting, inventory, billing, payroll or tax-filing system.
 
 ## Choose your edition
 
@@ -123,7 +123,7 @@ More details: [GST calculator limitations and reference links](docs/GST-RATES.md
 
 ## Versions and project history
 
-OrderDesk has grown from a basic order dashboard into a local-first business workspace. The current Local release is **v0.7.1**. The optional Cloud edition is **v0.7.2-beta.1**—a development beta, not a formal release.
+Kivento has grown from a basic order dashboard into a local-first business workspace. The current Local release is **v0.7.1**. The optional Cloud edition is **v0.7.2-beta.1**—a development beta, not a formal release.
 
 Reliability fixes and responsive UI polish are in progress. Structural checks and CI have passed for the previously recorded run, but full visual screenshot QA and live Supabase validation remain outstanding. Check [CHANGELOG.md](CHANGELOG.md) for current unreleased work and validation status.
 
@@ -152,7 +152,7 @@ Older snapshots are preserved in [archive/releases](archive/releases/). Historic
 
 Records stay in the browser profile on the current device; they do not automatically sync to another device. Use **Backup** on the old device and **Restore** on the new one to transfer records. Clearing browser data or resetting the device may remove records, so keep a separate backup.
 
-OrderDesk retains its Local database name across versions, but browsers can store data separately for different local file paths. If your records are in an older copy, use its Backup function and restore into the newer copy.
+Kivento retains its Local database name across versions, but browsers can store data separately for different local file paths. If your records are in an older copy, use its Backup function and restore into the newer copy.
 
 ### Cloud edition
 
@@ -162,13 +162,13 @@ Cloud remains a **beta** and has not been verified against your live Supabase pr
 
 ## Feedback and testing
 
-Bug report, confusing workflow or idea? **[Open an issue](https://github.com/ashwickmc-afk/orderdesk-local/issues/new/choose).**
+Bug report, confusing workflow or idea? **[Open an issue](https://github.com/ashwickmc-afk/kivento-local/issues/new/choose).**
 
 When reporting an issue, use fictional sample data. Never include real customer names, phone numbers, financial records, passwords, API keys or other sensitive information.
 
 Feedback from small-business owners is especially valuable:
 - What do you currently use to manage orders and payments?
-- What was confusing the first time you opened OrderDesk?
+- What was confusing the first time you opened Kivento?
 - What would make this useful enough to open every day?
 
 See the [launch kit](docs/LAUNCH-KIT.md) for demo and promotion materials.
@@ -193,7 +193,7 @@ Focused bug fixes, usability improvements and documentation contributions are we
 
 ## License
 
-OrderDesk is released under the **[MIT License](LICENSE)**.
+Kivento is released under the **[MIT License](LICENSE)**.
 
 ---
 
