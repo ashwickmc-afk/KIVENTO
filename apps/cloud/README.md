@@ -1,4 +1,4 @@
-# OrderDesk v0.7.2-beta.1 — Cloud Edition (Beta)
+# Kivento v0.7.2-beta.1 — Cloud Edition (Beta)
 
 **Development build:** aligned with current Local reliability work; this is not a formal release.
 
@@ -56,4 +56,4 @@ Each authenticated owner has one cloud workspace. RLS restricts access to that o
 
 ## GST
 
-The calculator is an arithmetic aid. The owner enters the applicable rate and type of supply; OrderDesk does not choose the tax treatment. Consult [GST-RATES.md](../../docs/GST-RATES.md) for official references and limitations.
+The calculator is an arithmetic aid. The owner enters the applicable rate and type of supply; Kivento does not choose the tax treatment. Consult [GST-RATES.md](../../docs/GST-RATES.md) for official references and limitations.

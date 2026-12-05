@@ -1,4 +1,4 @@
-# OrderDesk roadmap
+# Kivento roadmap
 
 This roadmap is a working plan, not a promise or fixed release schedule. Priorities may change after feedback from real small-business owners.
 
