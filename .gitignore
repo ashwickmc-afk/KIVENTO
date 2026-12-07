@@ -147,3 +147,7 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Guardian reports and runtime artifacts
+guardian/node_modules/
+guardian-reports/
