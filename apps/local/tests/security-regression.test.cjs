@@ -41,7 +41,7 @@ test('Cloud customer, Money Book, and backup views escape user-controlled text',
   assert.match(cloudHTML, /esc\(c\.phone\|\|'No phone'\)/);
   assert.match(cloudHTML, /esc\(e\.description\)/);
   assert.match(cloudHTML, /esc\(e\.category\)/);
-  assert.match(cloudHTML, /esc\(x\.description\|\|'OrderDesk backup'\)/);
+  assert.match(cloudHTML, /esc\(x\.description\|\|'Kivento backup'\)/);
   assert.match(cloudHTML, /data-cloud-restore=/);
   assert.match(cloudHTML, /esc\(x\.id\)/);
   assert.match(cloudHTML, /Snapshot restored locally; cloud sync is pending/);
