@@ -1,6 +1,6 @@
-# OrderDesk Guardian Bot
+# Kivento Guardian Bot
 
-Guardian is an automated bug detection bot for the OrderDesk repository. It scans the codebase for financial integrity issues, data integrity problems, security vulnerabilities, build issues, missing test coverage, code quality problems, and common JavaScript bug patterns.
+Guardian is an automated bug detection bot for the Kivento repository. It scans the codebase for financial integrity issues, data integrity problems, security vulnerabilities, build issues, missing test coverage, code quality problems, and common JavaScript bug patterns.
 
 ## Checks Performed
 
@@ -37,7 +37,7 @@ Create a `guardian.config.json` in the repo root:
 
 ```json
 {
-  "sourceFiles": ["OrderDesk.html"],
+  "sourceFiles": ["Kivento.html"],
   "checks": {
     "financialIntegrity": true,
     "dataIntegrity": true,

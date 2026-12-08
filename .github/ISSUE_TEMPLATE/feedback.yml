@@ -35,7 +35,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: OrderDesk version
+      label: Kivento version
       placeholder: "e.g. v0.7.1 Local"
     validations:
       required: false
