@@ -152,7 +152,7 @@ Older snapshots are preserved in [archive/releases](archive/releases/). Historic
 
 Records stay in the browser profile on the current device; they do not automatically sync to another device. Use **Backup** on the old device and **Restore** on the new one to transfer records. Clearing browser data or resetting the device may remove records, so keep a separate backup.
 
-Kivento retains its Local database name across versions, but browsers can store data separately for different local file paths. If your records are in an older copy, use its Backup function and restore into the newer copy.
+For backward compatibility, the Local edition intentionally retains its original internal browser-storage identifiers so existing records remain available after this rebrand. These are internal compatibility details, not the product name. Browsers can still store data separately for different local file paths. If your records are in an older copy, use its Backup function and restore into the newer copy.
 
 ### Cloud edition
 
