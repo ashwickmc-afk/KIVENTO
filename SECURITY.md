@@ -1,6 +1,6 @@
 # Security policy
 
-OrderDesk is a small open-source project. Please do not publish exploitable security issues, credentials or personal business data in public issues.
+Kivento is a small open-source project. Please do not publish exploitable security issues, credentials or personal business data in public issues.
 
 ## Supported versions
 Security fixes are focused on the current 0.6.x Local and Cloud editions. Earlier versions are historical snapshots and are not maintained.
