@@ -3,12 +3,12 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'OrderDesk.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'Kivento.html'), 'utf8');
 
-assert.ok(html.includes('<title>OrderDesk v0.7.1 — Simple business workspace</title>'));
+assert.ok(html.includes('<title>Kivento v0.7.1 — Simple business workspace</title>'));
 assert.ok(html.includes('id="page-gst"'));
-assert.ok(html.includes('OrderDeskGST'));
-assert.ok(html.includes('OrderDeskCore'), 'standalone file must include the tested data model module');
+assert.ok(html.includes('GST calculator'), 'standalone file must include the GST calculator UI');
+assert.ok(html.includes('OrderDeskCore'), 'standalone file must include the preserved data model compatibility module');
 assert.ok(html.includes('id="fItems"'), 'standalone file must include multi-item order UI');
 assert.ok(html.includes('id="moneyMonth"'), 'standalone file must include Money Book month filter');
 assert.ok(html.includes('id="fPaymentHistory"'), 'standalone file must include dated payment history');
@@ -25,6 +25,6 @@ assert.deepEqual(resourceRefs, [], 'standalone HTML must not depend on separate 
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 assert.ok(scripts.length >= 2, 'GST and application scripts should both be inlined');
 for (const [index, match] of scripts.entries()) {
-  new vm.Script(match[1], { filename: 'OrderDesk.html:inline-script-' + (index + 1) });
+  new vm.Script(match[1], { filename: 'Kivento.html:inline-script-' + (index + 1) });
 }
-console.log('Standalone OrderDesk.html: one-file dependency check passed; all inline scripts parse.');
+console.log('Standalone Kivento.html: one-file dependency check passed; all inline scripts parse.');

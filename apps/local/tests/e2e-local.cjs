@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
   const context=await browser.newContext();
   await context.addInitScript(()=>{window.print=()=>{};});
   const page=await context.newPage();
-  await page.goto(pathToFileURL(path.resolve('OrderDesk.html')).href);
+  await page.goto(pathToFileURL(path.resolve('Kivento.html')).href);
   await page.waitForSelector('#businessNameSide');
   await page.locator('[data-page="settings"]').click();
   await page.locator('#manageProductsBtn').click();

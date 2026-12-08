@@ -1,6 +1,6 @@
-# Contributing to OrderDesk
+# Contributing to Kivento
 
-Thanks for taking an interest in OrderDesk. The project is intentionally small and focused. Contributions should make a real business task easier without making the app harder to understand.
+Thanks for taking an interest in Kivento. The project is intentionally small and focused. Contributions should make a real business task easier without making the app harder to understand.
 
 ## Before opening an issue
 - Search existing issues to avoid duplicates.

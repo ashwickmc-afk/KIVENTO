@@ -10,7 +10,7 @@
 
 ### UI polish in progress (presentation-only)
 - Replaces remaining interface glyphs in the brand mark, theme control, backup/restore actions, Overview summary and quick-action icons, search controls, GST navigation, empty states, order row actions, Money Book actions, and payment reminders with consistent inline SVG icons.
-- Regenerates the standalone `OrderDesk.html` from the Local source and its tested modules.
+- Regenerates the standalone `Kivento.html` from the Local source and its tested modules.
 - Structural verification confirmed exact source-to-standalone build parity, no standalone external asset/script references, matching IDs and `data-*` hooks, unique static IDs, and the payment-edit/delete hooks plus the save queue remain present.
 - Full design package is not merged wholesale: the uploaded design is v0.7.1 and lacks newer save-queue/payment-edit/delete safeguards in the current v0.7.2 development source. Full page-by-page visual inspection remains pending; headless browser rendering was unavailable in the review environment.
 - CI for these latest commits has not yet been independently confirmed. No new release is declared.
@@ -60,7 +60,7 @@
 - Adds regression coverage for zero-value order status and malicious delivery values.
 
 
-All notable OrderDesk milestones are listed here. v0.7.0 Local is the recommended maintained edition. v0.6.0 Cloud remains an optional beta pending live Supabase testing.
+All notable Kivento milestones are listed here. v0.7.0 Local is the recommended maintained edition. v0.6.0 Cloud remains an optional beta pending live Supabase testing.
 
 ## 0.7.0 — Data integrity and workflow release
 
@@ -72,7 +72,7 @@ All notable OrderDesk milestones are listed here. v0.7.0 Local is the recommende
 - Adds modal focus trapping, Escape handling and focus restoration.
 - Adds an editable default phone country code, cached INR formatting and a last-backup reminder.
 - Adds tested core helpers for normalization, order numbering, CSV parsing/export and restore migration.
-- Generates the standalone `OrderDesk.html` from the Local source and inlines its tested modules.
+- Generates the standalone `Kivento.html` from the Local source and inlines its tested modules.
 
 ### Quality checks
 - Adds regression tests for legacy payment migration, multi-item normalization, order-number sequencing, CSV round trips, formula-injection escaping, date validation and payment-income restore migration.
@@ -122,4 +122,4 @@ All notable OrderDesk milestones are listed here. v0.7.0 Local is the recommende
 ## 0.1.0 — First prototype
 - Basic local order dashboard, order-status tracking and CSV export.
 
-Historical snapshots are preserved in [archive/README.md](archive/README.md) and the [historical release ZIP](downloads/OrderDesk-Historical-Versions-v0.1-to-v0.5.zip).
+Historical snapshots are preserved in [archive/README.md](archive/README.md). The [v0.6.0 source ZIP](downloads/OrderDesk-v0.6.0-GitHub-Source.zip) is also available.

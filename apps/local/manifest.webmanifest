@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "OrderDesk — Simple Business Workspace",
-  "short_name": "OrderDesk",
+  "name": "Kivento — Simple Business Workspace",
+  "short_name": "Kivento",
   "description": "A private local workspace for orders, payments, expenses, profit and GST calculations.",
   "start_url": "./index.html",
   "scope": "./",

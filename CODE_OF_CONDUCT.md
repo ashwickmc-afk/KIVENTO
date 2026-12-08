@@ -1,6 +1,6 @@
 # Code of Conduct
 
-OrderDesk contributors and community members are expected to make participation welcoming and constructive.
+Kivento contributors and community members are expected to make participation welcoming and constructive.
 
 Examples of positive behaviour:
 - Be respectful and patient.
