@@ -1,4 +1,4 @@
-name: OrderDesk checks
+name: Kivento checks
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
       - name: Build standalone app from source
         run: node apps/local/build-standalone.cjs
       - name: Verify committed standalone matches source build
-        run: git diff --exit-code -- OrderDesk.html
+        run: git diff --exit-code -- Kivento.html
       - name: Run Local app regression tests
         run: node --test apps/local/tests/*.test.cjs
       - name: Run Cloud GST regression tests
