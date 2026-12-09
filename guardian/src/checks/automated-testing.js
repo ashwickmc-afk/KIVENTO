@@ -113,8 +113,8 @@ export async function checkAutomatedTesting(config) {
     issues.push('No test coverage configuration found');
   }
 
-  // Check 5: Check OrderDesk.html for testable patterns
-  const htmlPath = resolve(config.repoRoot, 'OrderDesk.html');
+  // Check 5: Check Kivento.html for testable patterns
+  const htmlPath = resolve(config.repoRoot, ...config.sourceFiles);
   if (existsSync(htmlPath)) {
     const htmlContent = readFileSync(htmlPath, 'utf-8');
     

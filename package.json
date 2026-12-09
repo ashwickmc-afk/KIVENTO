@@ -1,0 +1,13 @@
+{
+  "name": "kivento",
+  "version": "0.7.1",
+  "description": "Kivento - Simple business workspace for orders and payments",
+  "scripts": {
+    "test": "node --test apps/local/tests/*.test.cjs",
+    "coverage": "node --test apps/local/tests/*.test.cjs --experimental-test-coverage"
+  },
+  "devDependencies": {
+    "tap": "^16.0.0"
+  },
+  "license": "MIT"
+}
