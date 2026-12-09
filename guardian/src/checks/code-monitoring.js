@@ -18,7 +18,7 @@ export async function checkCodeMonitoring(config) {
   }
 
   // Check 2: Source files to monitor
-  const sourceFiles = await glob(config.sourceFiles.map(f => `**/${f}`).join(','), { cwd: config.repoRoot });
+  const sourceFiles = await glob(config.sourceFiles, { cwd: config.repoRoot, absolute: true });
   evidence.push(`Monitoring ${sourceFiles.length} source file(s): ${sourceFiles.join(', ')}`);
 
   // Check 3: Recent commits (last 10)

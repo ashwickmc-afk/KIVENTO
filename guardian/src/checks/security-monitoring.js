@@ -5,7 +5,7 @@ export async function checkSecurityMonitoring(config) {
   const evidence = [];
   const issues = [];
   
-  const htmlPath = resolve(config.repoRoot, 'OrderDesk.html');
+  const htmlPath = resolve(config.repoRoot, ...config.sourceFiles);
   let htmlContent;
   
   try {

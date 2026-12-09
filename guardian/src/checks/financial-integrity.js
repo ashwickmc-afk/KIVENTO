@@ -5,8 +5,8 @@ export async function checkFinancialIntegrity(config) {
   const evidence = [];
   const issues = [];
   
-  // Load the main OrderDesk HTML
-  const htmlPath = resolve(config.repoRoot, 'OrderDesk.html');
+  // Load the main Kivento HTML
+  const htmlPath = resolve(config.repoRoot, ...config.sourceFiles);
   let htmlContent;
   
   try {

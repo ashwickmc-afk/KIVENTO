@@ -1,7 +1,7 @@
 {
-  "name": "orderdesk-guardian",
+  "name": "kivento-guardian",
   "version": "1.0.0",
-  "description": "Guardian bot for OrderDesk - finds bugs in the codebase",
+  "description": "Guardian bot for Kivento - finds bugs in the codebase",
   "main": "src/index.js",
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "check": "node src/index.js",
     "ci": "node src/index.js --ci"
   },
-  "keywords": ["guardian", "audit", "orderdesk", "bug-detection"],
+  "keywords": ["guardian", "audit", "kivento", "bug-detection"],
   "license": "MIT",
   "dependencies": {
     "simple-git": "^3.27.0",

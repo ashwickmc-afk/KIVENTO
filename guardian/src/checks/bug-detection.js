@@ -5,19 +5,19 @@ export async function checkBugDetection(config) {
   const evidence = [];
   const issues = [];
   
-  const htmlPath = resolve(config.repoRoot, 'OrderDesk.html');
+  const htmlPath = resolve(config.repoRoot, ...config.sourceFiles);
   if (!existsSync(htmlPath)) {
     return {
       pass: false,
       severity: 'critical',
-      message: 'OrderDesk.html not found',
-      evidence: ['Missing OrderDesk.html'],
-      remediation: 'Ensure OrderDesk.html exists'
+      message: 'Kivento.html not found',
+      evidence: ['Missing Kivento.html'],
+      remediation: 'Ensure Kivento.html exists'
     };
   }
   
   const htmlContent = readFileSync(htmlPath, 'utf-8');
-  evidence.push('Loaded OrderDesk.html for bug detection');
+  evidence.push('Loaded Kivento.html for bug detection');
 
   // Check 1: Common JavaScript bug patterns
   const bugPatterns = [

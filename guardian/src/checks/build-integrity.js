@@ -5,7 +5,7 @@ export async function checkBuildIntegrity(config) {
   const evidence = [];
   const issues = [];
   
-  const htmlPath = resolve(config.repoRoot, 'OrderDesk.html');
+  const htmlPath = resolve(config.repoRoot, ...config.sourceFiles);
   
   // Check 1: Main HTML file exists
   if (!existsSync(htmlPath)) {

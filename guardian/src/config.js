@@ -5,11 +5,24 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = resolve(__filename, '..');
 
+function deepMerge(target, source) {
+  const result = { ...target };
+  for (const key of Object.keys(source)) {
+    if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key]) &&
+        target[key] && typeof target[key] === 'object' && !Array.isArray(target[key])) {
+      result[key] = deepMerge(target[key], source[key]);
+    } else {
+      result[key] = source[key];
+    }
+  }
+  return result;
+}
+
 export async function loadConfig(configPath) {
   const repoRoot = resolve(__dirname, '..', '..');
   const defaultConfig = {
     repoRoot,
-    sourceFiles: ['OrderDesk.html'],
+    sourceFiles: ['Kivento.html'],
     checks: {
       financialIntegrity: true,
       dataIntegrity: true,
@@ -30,7 +43,7 @@ export async function loadConfig(configPath) {
   try {
     const configContent = readFileSync(resolve(configPath), 'utf-8');
     const userConfig = JSON.parse(configContent);
-    return { ...defaultConfig, ...userConfig };
+    return deepMerge(defaultConfig, userConfig);
   } catch (error) {
     console.warn(`Could not load config from ${configPath}:`, error.message);
     return defaultConfig;
